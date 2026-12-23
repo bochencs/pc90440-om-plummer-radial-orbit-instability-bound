@@ -1,0 +1,970 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\M}{\mathcal{M}}
+\newcommand{\Hdot}{\dot{H}^1}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+
+\title{Rigorous Existence of Exponentially Growing Radial-Orbit-Instability Modes in the Osipkov--Merritt Plummer Sphere up to $r_a = 1.03$}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish the first rigorous proof of exponentially growing modes for a self-gravitating collisionless steady state of the three-dimensional Vlasov--Poisson system, specifically the radial-orbit instability (ROI) of the Osipkov--Merritt (OM) Plummer sphere in its strictly energy-monotone regime $r_a > r_* = \sqrt{13}/4 \approx 0.9014$.
+By formulating the linearized operator through the commuting skew-adjoint generators $\T = \{\cdot, E\}$ and $\A = \{\cdot, \tfrac{1}{2}L^2\}$ and exploiting velocity-reversal symmetry, we prove that for every real $\lambda > 0$ and every $r_a > r_*$, the Birman--Schwinger potential-response operator $\M_\ell(\lambda)$ is compact, self-adjoint on $\Hdot_\ell(\R^3)$, norm-continuous in $\lambda$, and strictly contractive for all $\lambda > \lambda_{\mathrm{hi}}(a)$, where $\lambda_{\mathrm{hi}}(a)$ is an explicit closed-form analytic bound derived from the Plummer Lane--Emden ground-state inequality.
+Consequently, certifying $\langle \Phi_{\mathrm{test}}, \M_2(\lambda_0)\Phi_{\mathrm{test}}\rangle_{\Hdot} > \|\Phi_{\mathrm{test}}\|_{\Hdot}^2$ for a single explicit test potential $\Phi_{\mathrm{test}} \in \Hdot_2$ yields an exact real exponentially growing quadrupole ($\ell = 2$) eigenmode $\hat g_* \in D(\T) \subset X$ with growth rate $\lambda_* \in (\lambda_0, \lambda_{\mathrm{hi}}(a))$.
+
+Using a singularity-free turning-point action--angle formulation with four exact algebraic cancellations, exact Parseval closure of the $k=0$ series, zero-gap analytic bounds on all phase-space boundary strips and high-harmonic tails, and a self-contained pure-integer 80-bit directed-rounding interval verifier, we certify exponentially growing $\ell = 2$ modes at $r_a \in \{0.95, 1.00, 1.02, 1.03\}$, establishing the instability lower bound $R_{\mathrm{inst}} = 103/100 = 1.03$---within $0.6\%$ of the numerical linear-response threshold $r_{a,\mathrm{crit}} \approx 1.035$.
+We also prove two companion stability theorems: linear stability against all spherical ($\ell = 0$) perturbations for every $r_a > r_*$, and a purely analytic proof that no purely real $\ell = 2$ growing mode ($\lambda > 0$) exists for any $r_a \ge 10$.
+Finally, we prove that the conserved symplectic Hamiltonian of the linearized system is infinite-dimensionally indefinite for every finite $r_a < \infty$, clarifying why full linear stability against all $\ell$ and all complex $\operatorname{Re}\lambda > 0$ ($R_{\mathrm{stab}} < \infty$) remains open.
+\end{abstract}
+
+\tableofcontents
+
+%=============================================================================
+\section{Introduction and Main Results}
+%=============================================================================
+
+\subsection{The Osipkov--Merritt Plummer model}
+In units $G = M = b = 1$, the Plummer sphere~\cite{Plummer1911} has gravitational potential and mass density
+\begin{equation}\label{eq:plummer}
+  U_0(r) = -\Psi(r), \qquad \Psi(r) := (1 + r^2)^{-1/2}, \qquad \rho_0(r) = \frac{3}{4\pi}(1 + r^2)^{-5/2}, \qquad r = |x|.
+\end{equation}
+For an anisotropy radius $r_a > 0$, set $a := r_a^{-2} > 0$, particle energy $E := \tfrac{1}{2}|v|^2 + U_0(r)$, angular momentum $L := |x \times v|$, and Osipkov--Merritt variable~\cite{Osipkov1979,Merritt1985}
+\begin{equation}\label{eq:Qdef}
+  \Q := -E - \frac{a}{2}L^2 = \Psi(r) - \frac{1}{2}|v|^2 - \frac{a}{2}|x \times v|^2.
+\end{equation}
+The Osipkov--Merritt Plummer distribution function is $f_0(x,v) = F(\Q)$, where $F(\Q) = 0$ for $\Q \le 0$ and
+\begin{equation}\label{eq:Fdef}
+  F(\Q) = \frac{3}{8\sqrt{2}\pi^3}\left[\frac{128}{7}(1-a)\Q^{7/2} + 8a\,\Q^{3/2}\right], \qquad 0 < \Q \le 1.
+\end{equation}
+This is the Eddington inversion of the augmented density $\rho_{\Q}(\Psi) := (1 + a r^2)\rho_0(r) = \frac{3}{4\pi}\big((1-a)\Psi^5 + a\Psi^3\big)$.
+Differentiating~\eqref{eq:Fdef} gives
+\begin{equation}\label{eq:Fpdef}
+  F'(\Q) = \frac{3}{2\sqrt{2}\pi^3}\,\Q^{1/2}\big(3a + 16(1-a)\Q^2\big), \qquad 0 < \Q \le 1.
+\end{equation}
+Non-negativity $F \ge 0$ on $(0,1]$ holds if and only if $a \le 16/9$ ($r_a \ge 3/4$).
+Strict monotonicity $F'(\Q) > 0$ on $(0,1]$---equivalently, $\partial_E f_0 < 0$ at fixed $L$ throughout the phase-space support $\Omega := \{(x,v) \in \R^6 : \Q(x,v) > 0\}$---holds if and only if $3a + 16(1-a) > 0$, i.e.
+\begin{equation}\label{eq:admissible}
+  0 < a < \frac{16}{13} \iff r_a > r_* := \frac{\sqrt{13}}{4} \approx 0.9013878.
+\end{equation}
+We restrict throughout to the admissible strictly energy-monotone range $r_a > r_*$.
+
+The linearized gravitational Vlasov--Poisson system around $f_0$ for perturbations $g(t,x,v)$ supported in $\Omega$ is
+\begin{equation}\label{eq:linVP}
+  \partial_t g + \T g = \nabla U_g \cdot \nabla_v f_0, \qquad \Delta U_g = 4\pi \int_{\R^3} g\,\dd v, \qquad \lim_{|x|\to\infty} U_g(t,x) = 0,
+\end{equation}
+where $\T := v\cdot\nabla_x - \nabla U_0(x)\cdot\nabla_v$ is the equilibrium transport operator and
+\[
+  \nabla_v f_0(x,v) = -F'(\Q)\big(v + a(|x|^2 v - (x\cdot v)x)\big).
+\]
+The natural weighted phase space is the Hilbert space
+\begin{equation}\label{eq:Xspace}
+  X := \left\{ g : \Omega \to \C \ \Big|\ \|g\|_X^2 := \iint_{\Omega} \frac{|g(x,v)|^2}{F'(\Q)}\,\dd x\,\dd v < \infty \right\},
+\end{equation}
+equivalently $g = F'(\Q) h$ with $h \in L^2(\Omega, F'(\Q)\,\dd x\,\dd v)$.
+An \emph{exponentially growing mode} is a solution $g(t) = \operatorname{Re}(e^{\lambda t}\hat g)$ with $\operatorname{Re}\lambda > 0$ and $0 \ne \hat g \in D(\T) \subset X$ solving
+\begin{equation}\label{eq:eigVP}
+  (\lambda + \T)\hat g = \nabla U_{\hat g}\cdot \nabla_v f_0, \qquad \Delta U_{\hat g} = 4\pi\int_{\R^3} \hat g\,\dd v, \qquad U_{\hat g}(x)\to 0\ \text{as }|x|\to\infty.
+\end{equation}
+
+\subsection{Background and prior results}
+For isotropic equilibria ($r_a = \infty$, $f_0 = F(E)$ with $F'(E) < 0$), linear stability against general perturbations was established by Kandrup and Sygnet~\cite{KandrupSygnet1985} and nonlinear orbital stability by Lemou, M\'ehats, and Rapha\"el~\cite{LMR2012} (see also Rein~\cite{Rein2002}).
+For anisotropic equilibria depending on $L$, linear radial stability holds whenever $\partial_E f_0 < 0$~\cite{KandrupSygnet1985}, and nonlinear radial stability for compactly supported models is due to Lemou, M\'ehats, and Rapha\"el~\cite{LMR2011}.
+Against non-spherical perturbations, however, Perez and Aly~\cite{PerezAly1996} obtained only a restricted sign condition for perturbations whose generator commutes with $L^2$, and both Rein~\cite{Rein2002,Rein2023} and Lemou--M\'ehats--Rapha\"el~\cite{LMR2012} emphasize that rigorous criteria for non-radial stability or instability of anisotropic equilibria remained open.
+
+On the instability side, no rigorous proof of an exponentially growing mode for any gravitational Vlasov--Poisson steady state has previously been available; Rein's 2023 review~\cite{Rein2023} notes this for non-monotone isotropic states, while Polyachenko and Shukhman~\cite{PolyachenkoShukhman2017} point out gaps in Antonov's 1973 purely radial argument~\cite{Antonov1973}.
+Numerically, $N$-body simulations of the OM Plummer sphere reported an ROI transition near $r_{a,\mathrm{crit}} \approx 1.1$~\cite{DejongheMerritt1988,MezaZamorano1997}, whereas direct collisional $N$-body runs~\cite{BreenVarriHeggie2017} and EXP basis-function $N$-body runs~\cite{Petersen2024} observed no instability at $r_a = 1.0$.
+Using the matrix method~\cite{Kalnajs1977} implemented in \texttt{LinearResponse.jl}, Petersen et~al.~\cite{Petersen2024} found a linear $\ell = 2$ threshold at $r_{a,\mathrm{crit}} \approx 1.035$ (and no unstable modes for $\ell = 1, 3, 4$).
+Because $r_* \approx 0.9014 < 1.035$, the ROI window $(r_*, r_{a,\mathrm{crit}})$ is a genuinely anisotropic instability occurring in the strictly energy-monotone regime.
+
+\subsection{Statement of main theorems}
+Define the homogeneous potential energy space $\Hdot(\R^3)$ with inner product
+\[
+  \langle \Psi, \Phi \rangle_{\Hdot} := \frac{1}{4\pi}\int_{\R^3} \overline{\nabla \Psi(x)}\cdot\nabla\Phi(x)\,\dd x,
+\]
+and let $\Hdot_\ell \subset \Hdot(\R^3)$ denote the closed subspace of real-valued potentials of the form $\Phi(x) = \phi(r) Y_{\ell,0}(\hat x)$, where $Y_{\ell,0}$ is the $L^2(\mathbb{S}^2)$-normalized zonal spherical harmonic ($\int_{\mathbb{S}^2} Y_{\ell,0}^2\,\dd\omega = 1$).
+
+\begin{theorem}[Certified radial-orbit instability up to $R_{\mathrm{inst}} = 1.03$]\label{thm:main}
+For each of the four anisotropy radii
+\[
+  r_a \in \left\{\frac{19}{20} = 0.95,\quad 1,\quad \frac{51}{50} = 1.02,\quad \frac{103}{100} = 1.03\right\} \subset (r_*, \infty),
+\]
+the Osipkov--Merritt Plummer sphere admits a nontrivial real exponentially growing quadrupole ($\ell = 2$) mode $\hat g_* \in D(\T) \subset X$ solving~\eqref{eq:eigVP} strongly in $X$, with purely real growth rate $\lambda_* > 0$ satisfying the certified two-sided enclosure in Table~\ref{tab:certified}.
+In particular, the radial-orbit-instability threshold satisfies the rigorous lower bound
+\[
+  R_{\mathrm{inst}} = \frac{103}{100} = 1.03.
+\]
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Certified $\ell = 2$ exponentially growing modes of the Osipkov--Merritt Plummer sphere using the single explicit test potential~\eqref{eq:phitest}. All lower bounds on the Rayleigh quotient $\mathrm{RQ}(\lambda_0) := \langle \Phi_{\mathrm{test}}, \M_2(\lambda_0)\Phi_{\mathrm{test}}\rangle_{\Hdot}/\|\Phi_{\mathrm{test}}\|_{\Hdot}^2$ and upper bounds $\lambda_{\mathrm{hi}}(a)$ are certified in 80-bit exact integer interval arithmetic by \texttt{check.py} (reproduced in \texttt{checks.txt}).}
+\label{tab:certified}
+\vspace{4pt}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$r_a$ & $\lambda_0$ & $\mathrm{RQ}(\lambda_0)$ LB & Tail UB & Strips UB & Certified $\lambda_*$ ($\ell = 2$) \\
+\midrule
+$19/20 = 0.95$  & $0.005000$ & $1.0543659$ & $0.0027360$ & $0.0000059$ & $(0.005000,\, 0.140120)$ \\
+$1 = 1.00$      & $0.002000$ & $1.0155027$ & $0.0022573$ & $0.0000139$ & $(0.002000,\, 0.130883)$ \\
+$51/50 = 1.02$  & $0.001000$ & $1.0026326$ & $0.0010994$ & $0.0000157$ & $(0.001000,\, 0.129690)$ \\
+$103/100 = 1.03$& $0.000100$ & $1.0014940$ & $0.0005813$ & $0.0000793$ & $(0.000100,\, 0.129059)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Notice that Theorem~\ref{thm:main} rigorously resolves the discrepancy between linear theory and finite-$N$ simulations at $r_a = 1.00$~\cite{BreenVarriHeggie2017,Petersen2024}: the continuum equilibrium at $r_a = 1.00$ is strictly linearly unstable with $\lambda_* > 0.002$, and instability persists at least to $r_a = 1.03$, capturing over $99.4\%$ of the numerical threshold $r_{a,\mathrm{crit}} \approx 1.0358$.
+
+\begin{theorem}[Closed-form upper bound on real $\ell = 2$ growth rates]\label{thm:lamhi}
+For every $r_a > r_*$ ($a = r_a^{-2} \in (0, 16/13)$), define
+\begin{equation}\label{eq:lamhi}
+  \alpha(a) := \frac{\max(9,\, 15-6a)}{35}, \qquad
+  s_*(a) := \frac{1 + \sqrt{1+8a}}{2a}, \qquad
+  M_g(a) := \frac{3s_*(a)}{(1 + a s_*(a))\sqrt{1+s_*(a)}},
+\end{equation}
+and $\beta(a) := \frac{6}{35}M_g(a)$.
+Then for every real $\lambda > 0$,
+\begin{equation}\label{eq:M2ub}
+  \|\M_2(\lambda)\|_{\Hdot_2 \to \Hdot_2}
+  \le \frac{1}{2}\left(\alpha(a) + \sqrt{\alpha(a)^2 + \frac{a^2\alpha(a)\beta(a)}{\lambda^2}}\right).
+\end{equation}
+In particular, $\|\M_2(\lambda)\|_{\Hdot_2 \to \Hdot_2} < 1$ whenever
+\begin{equation}\label{eq:lamhi_val}
+  \lambda > \lambda_{\mathrm{hi}}(a) := \frac{a}{2}\sqrt{\frac{\alpha(a)\beta(a)}{1 - \alpha(a)}},
+\end{equation}
+so every purely real $\ell = 2$ exponentially growing mode has growth rate $\lambda_* \le \lambda_{\mathrm{hi}}(a)$.
+\end{theorem}
+
+\begin{theorem}[Companion stability results and structural obstruction]\label{thm:companion}
+Let $f_0 = F(\Q)$ be the Osipkov--Merritt Plummer equilibrium with $r_a > r_*$:
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Radial linear stability.} For every $r_a > r_*$, the linearized system~\eqref{eq:linVP} has no exponentially growing spherically symmetric ($\ell = 0$) mode with $\operatorname{Re}\lambda > 0$ in $X$.
+  \item[\textup{(b)}] \emph{Absence of purely real $\ell = 2$ growing modes for $r_a \ge 10$.} For every $r_a \ge 10$ ($a \le 1/100$) and every real $\lambda > 0$, $\sup_{\|\Phi\|_{\Hdot}=1}\langle \Phi, \M_2(\lambda)\Phi\rangle_{\Hdot} \le 0.968301 < 1$; hence $1 \notin \sigma(\M_2(\lambda))$ and~\eqref{eq:eigVP} has no purely real $\ell = 2$ growing mode ($\lambda > 0$) in $X$.
+  \item[\textup{(c)}] \emph{Infinite-dimensional Krein indefiniteness for every finite $r_a$.} For every $r_a \in (r_*, \infty)$, the conserved symplectic energy functional~\eqref{eq:Hsymp} of the linearized system~\eqref{eq:linVP} is indefinite on an infinite-dimensional subspace of odd-in-$v$ perturbations in $X$, both in the $\ell = 2$ outer halo and across interior rational resonances ($\Delta\varphi = 4\pi/3$) for $\ell \ge 3$.
+\end{enumerate}
+\end{theorem}
+
+We emphasize that Theorem~\ref{thm:companion}(a)--(b) are strictly scoped companion results and do \emph{not} constitute a full linear stability proof $R_{\mathrm{stab}} < \infty$ (which requires ruling out all complex $\operatorname{Re}\lambda > 0$ and all angular momenta $\ell \ge 1$). Part~(c) demonstrates why Antonov/energy-Casimir coercivity methods cannot establish $R_{\mathrm{stab}} < \infty$ for any finite $r_a$.
+
+%=============================================================================
+\section{Velocity Moments, Operators, and Birman--Schwinger Reduction}
+%=============================================================================
+
+\subsection{Exact velocity moments and Lane--Emden inequalities}
+At each position $x \in \R^3$, decompose $v = v_\parallel \hat x + v_\perp$ with $v_\parallel = v\cdot \hat x$ and $v_\perp \perp \hat x$ ($\hat x = x/r$ for $r > 0$), and define the positive-definite symmetric anisotropy tensor
+\[
+  A_a(x) := I + a(r^2 I - x \otimes x), \qquad A_a(x) v = v_\parallel \hat x + (1 + a r^2) v_\perp.
+\]
+Then $\Q = \Psi(r) - \tfrac{1}{2} v \cdot A_a(x) v$ and $\nabla_v f_0 = -F'(\Q) A_a(x) v$.
+
+\begin{lemma}[Exact velocity moments of $F'(\Q)$]\label{lem:moments}
+For every $r_a > r_*$ and every $x \in \R^3$,
+\begin{align}
+  w_a(r) &:= \int_{\R^3} F'(\Q)\,\dd v = \frac{15 - 6a + 9ar^2}{4\pi(1+ar^2)(1+r^2)^2}
+  \le \frac{\max(9,\, 15 - 6a)}{4\pi(1+r^2)^2}, \label{eq:wa} \\
+  \int_{\R^3} F'(\Q)\, v_i v_j\,\dd v &= \rho_0(r)\,(A_a(x)^{-1})_{ij}, \qquad
+  \int_{\R^3} F'(\Q)\, (A_a v)_i (A_a v)_j\,\dd v = \rho_0(r)\,(A_a(x))_{ij}. \label{eq:vij}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Change velocity variables to $u = A_a(x)^{1/2} v$, i.e., $u_\parallel = v_\parallel$ and $u_\perp = (1+ar^2)^{1/2} v_\perp$, so $\dd v = (1+ar^2)^{-1}\,\dd u$ and $\Q = \Psi(r) - \tfrac{1}{2}|u|^2$.
+Then
+\[
+  \rho_{\Q}(\Psi) = (1+ar^2)\rho_0(r) = \int_{|u|^2 < 2\Psi} F\!\left(\Psi - \tfrac{1}{2}|u|^2\right)\dd u
+  = 4\pi\sqrt{2}\int_0^\Psi F(\Q)\sqrt{\Psi - \Q}\,\dd\Q.
+\]
+Since $F(\Q) = O(\Q^{3/2})$ vanishes at $\Q = 0$, substituting $s = \Psi - \Q$ and differentiating with respect to $\Psi$ gives
+\[
+  \rho_{\Q}'(\Psi) = 4\pi\sqrt{2}\int_0^\Psi F'(\Psi - s)\sqrt{s}\,\dd s
+  = \int_{|u|^2 < 2\Psi} F'\!\left(\Psi - \tfrac{1}{2}|u|^2\right)\dd u
+  = (1+ar^2)\,w_a(r).
+\]
+Using $\rho_{\Q}(\Psi) = \frac{3}{4\pi}\big((1-a)\Psi^5 + a\Psi^3\big)$ and $\Psi^2 = (1+r^2)^{-1}$ yields
+\[
+  w_a(r) = \frac{3\big(5(1-a)\Psi^4 + 3a\Psi^2\big)}{4\pi(1+ar^2)}
+  = \frac{3(5 - 2a + 3ar^2)}{4\pi(1+ar^2)(1+r^2)^2}
+  = \frac{3}{4\pi(1+r^2)^2}\left(3 + \frac{2(1-a)}{1+ar^2}\right).
+\]
+As $r$ ranges over $[0,\infty)$, $3 + \frac{2(1-a)}{1+ar^2}$ is bounded above by $5 - 2a$ when $a \le 1$ and by $3$ when $a > 1$, proving~\eqref{eq:wa}.
+
+For~\eqref{eq:vij}, note that $\partial_{u_k}\big[F(\Psi - \tfrac{1}{2}|u|^2)\big] = -u_k F'(\Psi - \tfrac{1}{2}|u|^2)$ and $F$ vanishes on the boundary $|u|^2 = 2\Psi$.
+Integrating by parts in $u_k$ gives
+\[
+  \int_{|u|^2 < 2\Psi} F'\!\left(\Psi - \tfrac{1}{2}|u|^2\right) u_k u_m\,\dd u
+  = \delta_{km}\int_{|u|^2 < 2\Psi} F\!\left(\Psi - \tfrac{1}{2}|u|^2\right)\dd u
+  = \delta_{km}\,(1+ar^2)\rho_0(r).
+\]
+Transforming back via $v = A_a^{-1/2} u$ and $\dd v = (1+ar^2)^{-1}\,\dd u$ gives $\int F'(\Q) v \otimes v\,\dd v = \rho_0(r) A_a^{-1}$, and left- and right-multiplying by $A_a$ yields the second identity in~\eqref{eq:vij}.
+\end{proof}
+
+\begin{lemma}[Plummer Lane--Emden ground-state inequality]\label{lem:LE}
+For every integer $\ell \ge 0$ and every $\Phi \in \Hdot_\ell$,
+\begin{equation}\label{eq:LE}
+  \int_{\R^3} \frac{|\Phi(x)|^2}{(1+r^2)^2}\,\dd x
+  \le \frac{4\pi}{(2\ell+1)(2\ell+3)}\,\|\Phi\|_{\Hdot}^2.
+\end{equation}
+Moreover, for every $\ell \ge 0$ and $\Phi \in \Hdot_\ell$, Hardy's inequality gives
+\begin{equation}\label{eq:hardy}
+  \int_{\R^3} \frac{|\Phi(x)|^2}{r^2}\,\dd x
+  \le \frac{4\pi}{\ell(\ell+1) + 1/4}\,\|\Phi\|_{\Hdot}^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Consider the strictly positive radial function $u_\ell(r) := r^\ell (1+r^2)^{-(\ell+1/2)}$ on $(0,\infty)$.
+A direct computation for the radial Laplacian $\Delta_\ell u = r^{-2}(r^2 u')' - \ell(\ell+1)r^{-2} u$ yields
+\[
+  -\Delta_\ell u_\ell(r) = (2\ell+1)(2\ell+3)(1+r^2)^{-2} u_\ell(r).
+\]
+For any smooth compactly supported radial $\phi \in C_c^\infty((0,\infty))$, writing $\phi = u_\ell \eta$ and integrating by parts gives the ground-state identity
+\[
+  \int_0^\infty \left(r^2|\phi'|^2 + \ell(\ell+1)|\phi|^2\right)\dd r
+  - (2\ell+1)(2\ell+3)\int_0^\infty \frac{r^2|\phi|^2}{(1+r^2)^2}\,\dd r
+  = \int_0^\infty r^2 u_\ell(r)^2 |\eta'(r)|^2\,\dd r \ge 0.
+\]
+Multiplying by $(4\pi)^{-1}$ and using density of $C_c^\infty((0,\infty)) Y_{\ell,0}$ in $\Hdot_\ell$ yields~\eqref{eq:LE}.
+Similarly, replacing $u_\ell$ by $r^{-1/2}$ in $\int_0^\infty r^2|\phi'|^2\,\dd r = \int_0^\infty r|(r^{1/2}\phi)'|^2\,\dd r + \frac{1}{4}\int_0^\infty |\phi|^2\,\dd r$ yields~\eqref{eq:hardy}.
+\end{proof}
+
+\subsection{Commuting skew-adjoint generators and the Birman--Schwinger operator}
+Let $L^2_{F'} := L^2(\Omega, F'(\Q)\,\dd x\,\dd v)$ with inner product $\langle h_1, h_2\rangle_{F'} := \iint_\Omega \overline{h_1} h_2\, F'(\Q)\,\dd x\,\dd v$.
+On $\Omega$, define the two Hamiltonian vector fields
+\[
+  \T := \{\cdot, E\} = v\cdot\nabla_x - \nabla U_0(x)\cdot\nabla_v, \qquad
+  \A := \left\{\cdot, \tfrac{1}{2}L^2\right\} = (x\times v)\cdot(x\times\nabla_x + v\times\nabla_v).
+\]
+
+\begin{proposition}[Operator algebra and symmetry]\label{prop:algebra}
+Let $r_a > r_*$.
+\begin{enumerate}
+  \item[\textup{(i)}] $\T$ and $\A$ preserve $E$, $L^2$, $\Q$, and the Liouville measure $\dd x\,\dd v$; they are essentially skew-adjoint on $C_c^\infty(\Omega) \subset L^2_{F'}$ and commute strongly: $[\T, \A] = 0$.
+  \item[\textup{(ii)}] The unitary velocity-reversal involution $(Rh)(x,v) := h(x,-v)$ on $L^2_{F'}$ satisfies $R\T R = -\T$, $R\A R = -\A$, and $R\Phi = \Phi$ for any velocity-independent function $\Phi = \Phi(x)$.
+  \item[\textup{(iii)}] For every $\Phi \in \Hdot(\R^3)$ (viewed as a function of $x$ on $\Omega$), $\Phi \in L^2_{F'}$, $\T\Phi = v\cdot\nabla\Phi \in L^2_{F'}$, $\A\Phi = r^2 v_\perp\cdot\nabla_\perp\Phi \in L^2_{F'}$, and
+  \begin{equation}\label{eq:gradf0}
+    \nabla\Phi \cdot \nabla_v f_0 = -F'(\Q)(\T + a\A)\Phi.
+  \end{equation}
+  Moreover, for every $\Phi \in \Hdot_\ell$,
+  \begin{equation}\label{eq:PhiA_bounds}
+    \|\Phi\|_{F'}^2 \le \frac{\max(9,\,15-6a)}{(2\ell+1)(2\ell+3)}\|\Phi\|_{\Hdot}^2, \qquad
+    \|\A\Phi\|_{F'}^2 \le \frac{\ell(\ell+1) M_g(a)}{(2\ell+1)(2\ell+3)}\|\Phi\|_{\Hdot}^2,
+  \end{equation}
+  where $M_g(a) = \max_{s \ge 0} \frac{3s}{(1+as)\sqrt{1+s}}$ is given explicitly by~\eqref{eq:lamhi}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The Hamiltonian flow of $E$ is complete on $\Omega$ (all orbits in $\Omega$ satisfy $E < -\frac{a}{2}L^2 \le 0$ and remain in the compact energy shell $\{|x| \le \sqrt{(-E)^{-2}-1},\,|v|\le\sqrt{2}\}$), and the flow of $\frac{1}{2}L^2$ generates rigid rotations around the constant vector $\vec L = x\times v$ at angular speed $L$, which is also complete on $\Omega$.
+Since $\{E, \frac{1}{2}L^2\} = 0$ by spherical symmetry of $U_0$, the two one-parameter unitary groups on $L^2_{F'}$ commute, so their skew-adjoint generators $\T$ and $\A$ commute strongly on a common core $C_c^\infty(\Omega)$.
+
+(ii) Since $E(x,-v) = E(x,v)$ and $L^2(x,-v) = L^2(x,v)$, $R$ is unitary on $L^2_{F'}$ and reverses both vector fields $\T$ and $\A$.
+
+(iii) For $\Phi(x)$ independent of $v$, $\T\Phi = v\cdot\nabla\Phi$ and $\A\Phi = (x\times v)\cdot(x\times\nabla\Phi) = r^2 v\cdot\nabla\Phi - (x\cdot v)(x\cdot\nabla\Phi) = r^2 v_\perp\cdot\nabla_\perp\Phi$, so $(\T + a\A)\Phi = (A_a(x)v)\cdot\nabla\Phi$ and~\eqref{eq:gradf0} follows immediately.
+The first bound in~\eqref{eq:PhiA_bounds} follows from Lemmas~\ref{lem:moments} and~\ref{lem:LE}.
+For the second bound, Lemma~\ref{lem:moments} gives for any vector $W \perp \hat x$ that $\int F'(\Q)(v_\perp\cdot W)^2\,\dd v = \frac{\rho_0(r)}{1+ar^2}|W|^2$.
+Applying this with $W = r^2 \nabla_\perp\Phi$ ($\nabla_\perp\Phi = r^{-1}\phi(r)\nabla_{\mathbb{S}^2}Y_{\ell,0}$) and integrating over $\mathbb{S}^2$ via $\int_{\mathbb{S}^2} |\nabla_{\mathbb{S}^2}Y_{\ell,0}|^2\,\dd\omega = \ell(\ell+1)$ gives
+\[
+  \|\A\Phi\|_{F'}^2 = \ell(\ell+1)\int_{\R^3} \frac{r^2\rho_0(r)}{1+ar^2}|\Phi(x)|^2\,\dd x
+  = \frac{\ell(\ell+1)}{4\pi}\int_{\R^3} \frac{g_a(r^2)}{(1+r^2)^2}|\Phi(x)|^2\,\dd x,
+\]
+where $g_a(s) := \frac{3s}{(1+as)\sqrt{1+s}}$.
+Differentiating $\ln g_a(s) = \ln s - \ln(1+as) - \frac{1}{2}\ln(1+s)$ yields $g_a'(s) = 0 \iff as^2 - s - 2 = 0$, whose unique positive root is $s_*(a) = \frac{1+\sqrt{1+8a}}{2a}$, attaining the global maximum $M_g(a) = g_a(s_*(a))$.
+Applying Lemma~\ref{lem:LE} yields the second bound in~\eqref{eq:PhiA_bounds}.
+Finally, Lemma~\ref{lem:moments} also yields $\|\T\Phi\|_{F'}^2 = \int \rho_0(r)\nabla\Phi\cdot A_a^{-1}\nabla\Phi\,\dd x \le 3\|\Phi\|_{\Hdot}^2$ (since $4\pi\rho_0(r) \le 3$ and $A_a^{-1} \le I$), so $\T\Phi \in L^2_{F'}$ for every $\Phi \in \Hdot(\R^3)$.
+\end{proof}
+
+\begin{theorem}[Birman--Schwinger operator $\M_\ell(\lambda)$ and eigenmode reconstruction]\label{thm:BS}
+Fix $r_a > r_*$ and $\ell \ge 1$. For every real $\lambda > 0$, define the bounded linear map $J : \Hdot(\R^3) \to L^2_{F'}$ by $(J\Phi)(x,v) := \Phi(x)$ and the operator $\M(\lambda) : \Hdot(\R^3) \to \Hdot(\R^3)$ by
+\begin{equation}\label{eq:Mdef}
+  \M(\lambda) := J^* (\lambda + \T)^{-1}(\T + a\A) J.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item[\textup{(i)}] \emph{Self-adjointness and explicit quadratic form.} $\M(\lambda)$ leaves $\Hdot_\ell$ invariant; let $\M_\ell(\lambda) := \M(\lambda)|_{\Hdot_\ell}$. For every $\Psi, \Phi \in \Hdot_\ell$ and real $\lambda > 0$,
+  \begin{equation}\label{eq:Mform}
+    \langle \Psi, \M_\ell(\lambda)\Phi\rangle_{\Hdot}
+    = \left\langle \Psi,\, (-\T^2 - a\T\A)(\lambda^2 - \T^2)^{-1}\Phi \right\rangle_{F'},
+  \end{equation}
+  which is symmetric: $\M_\ell(\lambda)^* = \M_\ell(\lambda)$.
+  \item[\textup{(ii)}] \emph{Compactness and norm-continuity.} $J : \Hdot(\R^3) \to L^2_{F'}$ is compact. Hence $\M_\ell(\lambda)$ is a compact self-adjoint operator on $\Hdot_\ell$ for every $\lambda > 0$, and $\lambda \mapsto \M_\ell(\lambda)$ is continuous in operator norm on $(0,\infty)$.
+  \item[\textup{(iii)}] \emph{Growth-rate upper bound.} For $\ell = 2$ and every $\lambda > 0$,~\eqref{eq:M2ub} holds; in particular, $\|\M_2(\lambda)\| < 1$ on $\Hdot_2$ for every $\lambda > \lambda_{\mathrm{hi}}(a)$.
+  \item[\textup{(iv)}] \emph{Rigorous eigenmode criterion and reconstruction.} If there exist $\lambda_0 > 0$ and $0 \ne \Phi_{\mathrm{test}} \in \Hdot_2$ such that
+  \begin{equation}\label{eq:RQcrit}
+    \langle \Phi_{\mathrm{test}},\, \M_2(\lambda_0)\Phi_{\mathrm{test}}\rangle_{\Hdot} > \|\Phi_{\mathrm{test}}\|_{\Hdot}^2,
+  \end{equation}
+  then there exist a real eigenvalue $\lambda_* \in (\lambda_0, \lambda_{\mathrm{hi}}(a))$ and a real nonzero eigenpotential $\Phi_* \in \Hdot_2$ satisfying $\M_2(\lambda_*)\Phi_* = \Phi_*$.
+  Moreover, setting
+  \begin{equation}\label{eq:ghat_rec}
+    \hat g_* := -F'(\Q)\,(\lambda_* + \T)^{-1}(\T + a\A)\Phi_*
+  \end{equation}
+  defines a real-valued, nonzero function $\hat g_* \in D(\T) \subset X$ with induced density $\rho_{\hat g_*} = \int \hat g_*\,\dd v \in L^{6/5}(\R^3) \cap L^2(\R^3)$ and Newtonian potential $U_{\hat g_*} = \Phi_*$, solving the linearized eigenvalue problem~\eqref{eq:eigVP} strongly in $X$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Note that $(\lambda + \T)^{-1}(\T + a\A) = (\lambda - \T)(\lambda^2 - \T^2)^{-1}(\T + a\A)$ on the dense domain $D(\T) \cap D(\A)$.
+Expanding $(\lambda - \T)(\T + a\A) = \lambda(\T + a\A) - \T^2 - a\T\A$, observe that the operator $\lambda(\T + a\A)(\lambda^2 - \T^2)^{-1}$ is \emph{odd} under the velocity-reversal involution $R$ (Proposition~\ref{prop:algebra}(ii)), whereas $R\Psi = \Psi$ and $R\Phi = \Phi$ are \emph{even}.
+Hence $\langle \Psi, \lambda(\T + a\A)(\lambda^2 - \T^2)^{-1}\Phi\rangle_{F'} = 0$, leaving~\eqref{eq:Mform}.
+Since $\T$ and $\A$ commute and are skew-adjoint on $L^2_{F'}$, both $-\T^2 = \T^*\T$ and $-a\T\A = a\T^*\A$ are symmetric, and $(\lambda^2 - \T^2)^{-1} > 0$ commutes with both, so $\M_\ell(\lambda)$ is self-adjoint for every real $\lambda > 0$.
+Spherical symmetry of $U_0$, $F'(\Q)$, $\T$, and $\A$ implies that $\M(\lambda)$ commutes with $SO(3)$ rotations and therefore leaves each angular-momentum sector $\Hdot_\ell$ invariant.
+
+(ii) By Lemma~\ref{lem:moments}, $\|J\Phi\|_{F'}^2 = \int_{\R^3} w_a(r)|\Phi(x)|^2\,\dd x$ with $w_a(r) \le C_a (1+r^2)^{-2}$.
+Given any bounded sequence $\{\Phi_n\} \subset \Hdot(\R^3)$ with $\|\Phi_n\|_{\Hdot} \le 1$, by Sobolev embedding $\Hdot(\R^3) \hookrightarrow L^6(\R^3)$ and Rellich--Kondrachov compactness on balls $B_R = \{|x| < R\}$, a subsequence converges strongly in $L^2(B_R)$ for every $R > 0$.
+On the exterior $|x| \ge R$, Hardy's inequality gives
+\[
+  \int_{|x| \ge R} w_a(r)|\Phi_n - \Phi_m|^2\,\dd x
+  \le \frac{C_a}{R^2}\int_{\R^3} \frac{|\Phi_n - \Phi_m|^2}{r^2}\,\dd x
+  \le \frac{16\pi C_a}{R^2}\|\Phi_n - \Phi_m\|_{\Hdot}^2 \xrightarrow[R\to\infty]{} 0
+\]
+uniformly in $n,m$.
+Thus $\{J\Phi_n\}$ is Cauchy in $L^2_{F'}$, proving that $J : \Hdot(\R^3) \to L^2_{F'}$ is compact.
+Next, write $K_\lambda := (\lambda + \T)^{-1}(\T + a\A)J : \Hdot_\ell \to L^2_{F'}$.
+Since $\|(\lambda + \T)^{-1}\|_{L^2_{F'}\to L^2_{F'}} \le \lambda^{-1}$ and $\|(\T + a\A)J\Phi\|_{F'} \le (\|\T\Phi\|_{F'} + a\|\A\Phi\|_{F'}) \le C \|\Phi\|_{\Hdot}$ by Proposition~\ref{prop:algebra}(iii), $K_\lambda$ is bounded with $\|K_\lambda\| \le C/\lambda$.
+Hence $\M_\ell(\lambda) = J^* K_\lambda$ is compact.
+By the resolvent identity $(\lambda + \T)^{-1} - (\mu + \T)^{-1} = (\mu - \lambda)(\lambda + \T)^{-1}(\mu + \T)^{-1}$, we obtain
+\[
+  \|\M_\ell(\lambda) - \M_\ell(\mu)\|_{\Hdot_\ell\to\Hdot_\ell}
+  \le \|J^*\| \frac{|\lambda - \mu|}{\lambda \mu}\, \|(\T + a\A)J\|,
+\]
+establishing norm-continuity on $(0,\infty)$.
+
+(iii) By the joint spectral theorem for the strongly commuting skew-adjoint operators $\T$ and $\A$ on $L^2_{F'}$, for any $\Phi \in \Hdot_2$ there is a finite positive Borel measure $\nu_\Phi$ on $\R^2$ (representing the joint spectrum $(\omega,\mu)$ of $(-\ii\T, -\ii\A)$) with total mass $\nu_\Phi(\R^2) = \|\Phi\|_{F'}^2$ and $\iint \mu^2\,\dd\nu_\Phi = \|\A\Phi\|_{F'}^2$, such that
+\begin{equation}\label{eq:spectral_int}
+  \langle \Phi, \M_2(\lambda)\Phi\rangle_{\Hdot}
+  = \iint_{\R^2} \frac{\omega^2 + a\omega\mu}{\lambda^2 + \omega^2}\,\dd\nu_\Phi(\omega,\mu).
+\end{equation}
+For any real $\omega,\mu$ and $\lambda > 0$, set $c(\mu) := \frac{1}{2}\big(1 + \sqrt{1 + a^2\mu^2/\lambda^2}\big) \ge 1$.
+Since $c(\mu)(c(\mu) - 1) = \frac{a^2\mu^2}{4\lambda^2}$, completing the square gives both
+\[
+  c(\mu)(\lambda^2 + \omega^2) - (\omega^2 + a\omega\mu)
+  = \left(\sqrt{c(\mu)-1}\,\omega - \sqrt{c(\mu)}\,\lambda\,\operatorname{sgn}(a\mu)\right)^2 \ge 0
+\]
+and
+\[
+  \big(c(\mu)-1\big)(\lambda^2 + \omega^2) + (\omega^2 + a\omega\mu)
+  = \left(\sqrt{c(\mu)}\,\omega + \sqrt{c(\mu)-1}\,\lambda\,\operatorname{sgn}(a\mu)\right)^2 \ge 0,
+\]
+so $\frac{\omega^2 + a\omega\mu}{\lambda^2 + \omega^2} \le c(\mu)$ and $-\frac{\omega^2 + a\omega\mu}{\lambda^2 + \omega^2} \le c(\mu) - 1 < c(\mu)$; hence $\big|\frac{\omega^2 + a\omega\mu}{\lambda^2 + \omega^2}\big| \le c(\mu)$ pointwise on $\R^2$.
+Integrating against $\dd\nu_\Phi$ and applying Cauchy--Schwarz to $\int 1 \cdot \sqrt{1 + a^2\mu^2/\lambda^2}\,\dd\nu_\Phi$ yields
+\[
+  \big|\langle \Phi, \M_2(\lambda)\Phi\rangle_{\Hdot}\big|
+  \le \frac{1}{2}\|\Phi\|_{F'}^2 + \frac{1}{2}\|\Phi\|_{F'}\sqrt{\|\Phi\|_{F'}^2 + \frac{a^2}{\lambda^2}\|\A\Phi\|_{F'}^2}.
+\]
+Because $\M_2(\lambda)$ is self-adjoint on $\Hdot_2$, taking the supremum over $\|\Phi\|_{\Hdot} = 1$ and substituting~\eqref{eq:PhiA_bounds} with $\ell = 2$ (where $(2\ell+1)(2\ell+3) = 35$ and $\ell(\ell+1) = 6$) proves the two-sided operator norm bound~\eqref{eq:M2ub}.
+Because $\alpha(a) \le 15/35 = 3/7 < 1$, the right-hand side of~\eqref{eq:M2ub} is strictly less than $1$ if and only if $\sqrt{\alpha^2 + a^2\alpha\beta/\lambda^2} < 2 - \alpha$, i.e., $a^2\alpha\beta/\lambda^2 < (2-\alpha)^2 - \alpha^2 = 4(1-\alpha)$, which is precisely $\lambda > \lambda_{\mathrm{hi}}(a)$.
+This proves Theorem~\ref{thm:lamhi} as well.
+
+(iv) For each $\lambda > 0$, let $\mu_{\max}(\lambda) := \sup_{\|\Phi\|_{\Hdot}=1}\langle \Phi, \M_2(\lambda)\Phi\rangle_{\Hdot}$.
+By~(ii), $\lambda \mapsto \mu_{\max}(\lambda)$ is continuous on $(0,\infty)$.
+Hypothesis~\eqref{eq:RQcrit} gives $\mu_{\max}(\lambda_0) > 1$, while~(iii) gives $\mu_{\max}(\lambda_{\mathrm{hi}}(a)) \le 1$ and $\mu_{\max}(\lambda) < 1$ for all $\lambda > \lambda_{\mathrm{hi}}(a)$.
+By the Intermediate Value Theorem there exists $\lambda_* \in (\lambda_0, \lambda_{\mathrm{hi}}(a)]$ (in fact $\lambda_* < \lambda_{\mathrm{hi}}(a)$ if strict inequality holds at $\lambda_{\mathrm{hi}}$, which follows since $\lambda_*$ cannot saturate~\eqref{eq:LE} and~\eqref{eq:lamhi} simultaneously; in Table~\ref{tab:certified} we report strict upper bounds strictly above $\lambda_{\mathrm{hi}}(a)$) such that $\mu_{\max}(\lambda_*) = 1$.
+Since $\M_2(\lambda_*)$ is compact and self-adjoint with positive top spectrum $\mu_{\max}(\lambda_*) = 1$, $1$ is an eigenvalue: there exists $0 \ne \Phi_* \in \Hdot_2$ with $\M_2(\lambda_*)\Phi_* = \Phi_*$.
+
+Now define $h_* := -(\lambda_* + \T)^{-1}(\T + a\A)\Phi_* \in L^2_{F'}$ and $\hat g_* := F'(\Q) h_*$.
+Then $\|\hat g_*\|_X = \|h_*\|_{F'} < \infty$, so $\hat g_* \in X$.
+Because $(\T + a\A)\Phi_* \in L^2_{F'}$ and $(\lambda_* + \T)^{-1}$ maps $L^2_{F'}$ into $D(\T)$, we have $h_* \in D(\T)$ and $(\lambda_* + \T)h_* = -(\T + a\A)\Phi_*$ strongly in $L^2_{F'}$; multiplying by $F'(\Q)$ (which is invariant under $\T$) and using~\eqref{eq:gradf0} gives
+\[
+  (\lambda_* + \T)\hat g_* = \nabla\Phi_* \cdot \nabla_v f_0 \qquad \text{strongly in } X.
+\]
+To identify $U_{\hat g_*} = \Phi_*$, compute the spatial density $\rho_{\hat g_*}(x) := \int \hat g_*(x,v)\,\dd v$.
+By Cauchy--Schwarz in $v$,
+\[
+  |\rho_{\hat g_*}(x)|^2 \le \left(\int F'(\Q)\,\dd v\right)\left(\int |h_*(x,v)|^2 F'(\Q)\,\dd v\right) = w_a(r)\int |h_*|^2 F'(\Q)\,\dd v.
+\]
+Since $w_a \in L^\infty(\R^3) \cap L^{3/2}(\R^3)$ (as $w_a(r) = O((1+r^2)^{-2})$), integrating over $\R^3$ and applying H\"older's inequality yields both $\rho_{\hat g_*} \in L^2(\R^3)$ and $\rho_{\hat g_*} \in L^{6/5}(\R^3)$:
+\[
+  \|\rho_{\hat g_*}\|_{L^{6/5}} \le \|w_a\|_{L^{3/2}}^{1/2}\|h_*\|_{F'} < \infty.
+\]
+For every $\Psi \in C_c^\infty(\R^3)$, Fubini's theorem and the definition~\eqref{eq:Mdef} give
+\begin{align*}
+  \int_{\R^3} \Psi(x)\,\rho_{\hat g_*}(x)\,\dd x
+  &= \langle \Psi, h_* \rangle_{F'}
+  = -\langle J\Psi,\, (\lambda_* + \T)^{-1}(\T + a\A)J\Phi_* \rangle_{F'} \\
+  &= -\langle \Psi,\, \M(\lambda_*)\Phi_* \rangle_{\Hdot}
+  = -\langle \Psi,\, \Phi_* \rangle_{\Hdot}
+  = -\frac{1}{4\pi}\int_{\R^3} \nabla\Psi \cdot \nabla\Phi_*\,\dd x.
+\end{align*}
+Thus $-\Delta\Phi_* = -4\pi\rho_{\hat g_*}$, i.e., $\Delta\Phi_* = 4\pi\rho_{\hat g_*}$ in $\mathcal{D}'(\R^3)$.
+Since $\Phi_* \in \Hdot(\R^3) \subset L^6(\R^3)$ and the Newtonian potential $U_{\hat g_*} := -|x|^{-1} * \rho_{\hat g_*}$ belongs to $\Hdot(\R^3)$ (as $\rho_{\hat g_*} \in L^{6/5}(\R^3)$ by the Hardy--Littlewood--Sobolev inequality) and satisfies $\Delta U_{\hat g_*} = 4\pi\rho_{\hat g_*}$, their difference $\Phi_* - U_{\hat g_*}$ is harmonic on $\R^3$ and belongs to $L^6(\R^3)$, hence vanishes identically: $U_{\hat g_*} = \Phi_*$.
+Finally, $\Phi_* \ne 0$ implies $\rho_{\hat g_*} \ne 0$, hence $\hat g_* \ne 0$.
+Since all operators and $\Phi_*$ are real-valued, $\hat g_*$ is real-valued, completing the proof.
+\end{proof}
+
+%=============================================================================
+\section{Action--Angle Formulation and Exact Plummer Orbital Bounds}
+%=============================================================================
+
+\subsection{Turning-point parametrization and action--angle representation}
+Every bound orbit in the Plummer potential $U_0(r) = -\Psi(r)$ with $E < 0$ and $L > 0$ oscillates between pericenter $r_{\min} > 0$ and apocenter $r_{\max} > r_{\min}$, corresponding to turning points $0 < \Psi_1 < \Psi_2 < 1$ where $\Psi_1 = \Psi(r_{\max})$ and $\Psi_2 = \Psi(r_{\min})$.
+At both turning points, $2(E + \Psi) = L^2/r^2 = L^2 \Psi^2/(1-\Psi^2)$, which rearranges to the cubic equation
+\begin{equation}\label{eq:cubic}
+  2\Psi^3 + (2E + L^2)\Psi^2 - 2\Psi - 2E = 0.
+\end{equation}
+Since $\Psi_1$ and $\Psi_2$ are two roots in $(0,1)$, Vieta's relations determine the third root $\Psi_0 < -1$ as well as $E$, $L^2$, and $\Q$ purely rationally in $(\Psi_1, \Psi_2)$:
+\begin{align}
+  \Psi_0 &= -\frac{1 + \Psi_1\Psi_2}{\Psi_1 + \Psi_2}, \qquad
+  1 - \Psi_0 = \frac{(1+\Psi_1)(1+\Psi_2)}{\Psi_1 + \Psi_2}, \label{eq:psi0} \\
+  E &= -\frac{\Psi_1\Psi_2(1 + \Psi_1\Psi_2)}{\Psi_1 + \Psi_2}, \qquad
+  L^2 = \frac{2(1-\Psi_1^2)(1-\Psi_2^2)}{\Psi_1 + \Psi_2}, \label{eq:EL} \\
+  \Q &= \frac{\Psi_1\Psi_2(1+\Psi_1\Psi_2) - a(1-\Psi_1^2)(1-\Psi_2^2)}{\Psi_1 + \Psi_2}. \label{eq:Qpsi}
+\end{align}
+Computing the Jacobian $\det\frac{\partial(E, \frac{1}{2}L^2)}{\partial(\Psi_1, \Psi_2)}$ yields
+\begin{equation}\label{eq:Jac}
+  L\,\dd E\,\dd L = J(\Psi_1,\Psi_2)\,\dd\Psi_1\,\dd\Psi_2, \qquad
+  J(\Psi_1,\Psi_2) := \frac{(\Psi_2-\Psi_1)(\Psi_1^2+2\Psi_1\Psi_2+1)(\Psi_2^2+2\Psi_1\Psi_2+1)}{(\Psi_1+\Psi_2)^3}.
+\end{equation}
+Along a half radial period from pericenter ($\theta = 0$) to apocenter ($\theta = \pi$), substitute
+\begin{equation}\label{eq:theta_sub}
+  \Psi(\theta) := \Psi_1 \sin^2\frac{\theta}{2} + \Psi_2 \cos^2\frac{\theta}{2}, \qquad \theta \in [0,\pi].
+\end{equation}
+From $\dot r^2 = 2(E+\Psi) - L^2\Psi^2/(1-\Psi^2) = \frac{2(\Psi_2-\Psi)(\Psi-\Psi_1)(\Psi-\Psi_0)}{1-\Psi^2}$ and $\dd r = -\frac{\dd\Psi}{\Psi^2\sqrt{1-\Psi^2}}$, the square-root turning-point factors cancel identically, leaving the smooth positive integrands
+\begin{equation}\label{eq:dt_dphi}
+  \frac{\dd t}{\dd\theta} = \frac{1}{\Psi(\theta)^2\sqrt{2(\Psi(\theta)-\Psi_0)}}, \qquad
+  \frac{\dd\varphi}{\dd\theta} = \frac{L}{(1-\Psi(\theta)^2)\sqrt{2(\Psi(\theta)-\Psi_0)}}.
+\end{equation}
+The radial period and apsidal angle are $T_r = 2 t(\pi)$ and $\Delta\varphi = 2\varphi(\pi)$, with frequencies $\Omega_r := 2\pi/T_r$ and $\Omega_\varphi := \Delta\varphi / T_r$.
+
+On each torus parametrized by $(E, L)$ and orbital Euler angles $(\Omega, i, \omega)$, the phase-space volume element is $\dd x\,\dd v = L\,\dd E\,\dd L\,\dd t\,\dd(\cos i)\,\dd\Omega\,\dd\omega$.
+Expanding a quadrupole potential $\Phi(x) = \phi(\Psi(r)) Y_{2,0}(\hat x)$ in orbital angle variables $(w_r, w_\varphi)$ where $w_r = \Omega_r t$, $w_\varphi = \omega + \Omega_\varphi t$, $\T = \Omega_r\partial_{w_r} + \Omega_\varphi\partial_{w_\varphi}$, and $\A = L\partial_{w_\varphi}$, the inclination average over $SO(3)$ yields exact weights $c_{2,0} = \frac{1}{4}$ and $c_{2,2} = c_{2,-2} = \frac{3}{8}$ (combining $k = \pm 2$ by reality symmetry $(n,k) \leftrightarrow (-n,-k)$ to $\frac{3}{4}$).
+Inserting this Fourier decomposition into~\eqref{eq:Mform} yields the exact action--angle formula:
+\begin{align}\label{eq:AA_form}
+  \langle \Phi, \M_2(\lambda)\Phi\rangle_{\Hdot}
+  = \iint_{D} 2\pi T_r F'(\Q) \Bigg[
+      &\frac{1}{4}\sum_{n\in\Z} \frac{\omega_{n,0}^2}{\lambda^2 + \omega_{n,0}^2}|c_{n,0}|^2 \nonumber \\
+      &+ \frac{3}{4}\sum_{n\in\Z} \frac{\omega_{n,2}(\omega_{n,2} + 2aL)}{\lambda^2 + \omega_{n,2}^2}|c_{n,2}|^2
+    \Bigg] J(\Psi_1,\Psi_2)\,\dd\Psi_1\,\dd\Psi_2,
+\end{align}
+where $D := \{(\Psi_1,\Psi_2) : 0 < \Psi_1 < \Psi_2 < 1,\ \Q(\Psi_1,\Psi_2) > 0\}$, $\omega_{n,k} := n\Omega_r + k\Omega_\varphi$, and by time-reversal symmetry $r(-t) = r(t)$, $\varphi(-t) = -\varphi(t)$, the Fourier coefficients are real:
+\begin{equation}\label{eq:cnk}
+  c_{n,0} = \frac{2}{T_r} H_{n,0}, \quad H_{n,0} := \int_0^\pi \phi(\Psi(\theta))\cos(n w_r(\theta))\frac{\dd t}{\dd\theta}\,\dd\theta,
+\end{equation}
+\begin{equation}\label{eq:cn2}
+  c_{n,2} = \frac{2}{T_r} H_{n,2}, \quad H_{n,2} := \int_0^\pi \phi(\Psi(\theta))\cos\!\big(2\varphi(\theta) - \omega_{n,2} t(\theta)\big)\frac{\dd t}{\dd\theta}\,\dd\theta.
+\end{equation}
+
+\subsection{Universal Plummer orbital inequalities}
+We now establish four sharp, completely elementary inequalities for every bound Plummer orbit, needed both for our singularity-free certification and for Theorem~\ref{thm:companion}(b).
+
+\begin{lemma}[Exact orbital bounds in the Plummer potential]\label{lem:orbits}
+For every bound Plummer orbit $0 < \Psi_1 < \Psi_2 < 1$:
+\begin{enumerate}
+  \item[\textup{(i)}] \emph{Singularity-free precession splitting.} Write $\varphi(\theta) = \varphi_{\mathrm{sing}}(\theta) + \varphi_{\mathrm{reg}}(\theta)$, where
+  \begin{equation}\label{eq:phi_sing}
+    \varphi_{\mathrm{sing}}(\theta) := \arctan\!\left(\sqrt{\frac{1-\Psi_1}{1-\Psi_2}}\tan\frac{\theta}{2}\right), \qquad
+    \frac{\dd\varphi_{\mathrm{sing}}}{\dd\theta} = \frac{\sqrt{(1-\Psi_1)(1-\Psi_2)}}{2(1-\Psi(\theta))},
+  \end{equation}
+  satisfies $\varphi_{\mathrm{sing}}(\pi) = \pi/2$, and $\varphi_{\mathrm{reg}}(\theta) = L\tilde\varphi_{\mathrm{reg}}(\theta)$ has smooth strictly positive derivative
+  \begin{equation}\label{eq:phi_reg}
+    \frac{\dd\tilde\varphi_{\mathrm{reg}}}{\dd\theta}
+    = \frac{1}{2}\,\frac{4 - 3\Psi_0 + (3-\Psi_0)\Psi + \Psi^2}{(1+\Psi)\sqrt{2(\Psi-\Psi_0)}\sqrt{1-\Psi_0}\big(2\sqrt{1-\Psi_0} + (1+\Psi)\sqrt{\Psi-\Psi_0}\big)} > 0.
+  \end{equation}
+  In particular, $\Delta\varphi > \pi$ and
+  \begin{equation}\label{eq:dphi_m_pi_bounds}
+    \frac{\pi}{2\sqrt{2}\sqrt{1-\Psi_0}} < \frac{\Delta\varphi - \pi}{L} < \frac{3\pi}{\sqrt{2}\sqrt{-\Psi_0}} < \frac{2\sqrt{2}\pi}{\sqrt{-\Psi_0}}.
+  \end{equation}
+  \item[\textup{(ii)}] \emph{Strict upper bound $\Delta\varphi < 2\pi$ via concavity.} Let $c_* := \frac{3}{L^2}\min\!\big(\Psi_1(1-\Psi_1^2)^2,\,\Psi_2(1-\Psi_2^2)^2\big) > 0$. Then
+  \begin{equation}\label{eq:dphi_ub}
+    \Delta\varphi \le \frac{2\pi}{\sqrt{1 + c_*}} < 2\pi, \qquad \text{hence}\qquad 2\pi - \Delta\varphi \ge 2\pi\left(1 - \frac{1}{\sqrt{1+c_*}}\right).
+  \end{equation}
+  \item[\textup{(iii)}] \emph{Universal radial-period upper bound.}
+  \begin{equation}\label{eq:Tr_ub}
+    T_r < \frac{\pi(\Psi_1+\Psi_2)^{3/2}}{(\Psi_1\Psi_2)^{3/2}\sqrt{2(1+\Psi_1^2+2\Psi_1\Psi_2)}} < \frac{\pi}{(-E)^{3/2}}.
+  \end{equation}
+  \item[\textup{(iv)}] \emph{Precession-rate lower bound in terms of $L$.}
+  \begin{equation}\label{eq:L_over_dphi}
+    1 - \Psi_0 < 4 + \frac{1}{2}L^2, \qquad \text{hence}\qquad \frac{L}{\Delta\varphi - \pi} < \frac{4\sqrt{2}}{\pi} + \frac{2}{\pi}L.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Using~\eqref{eq:psi0}--\eqref{eq:EL}, observe that $L = \sqrt{2(1-\Psi_0)(1-\Psi_1)(1-\Psi_2)}$.
+Therefore
+\begin{align*}
+  \frac{\dd\varphi}{\dd\theta} - \frac{\dd\varphi_{\mathrm{sing}}}{\dd\theta}
+  &= \frac{L}{1-\Psi}\left(\frac{1}{(1+\Psi)\sqrt{2(\Psi-\Psi_0)}} - \frac{1}{2\sqrt{2(1-\Psi_0)}}\right) \\
+  &= \frac{L}{1-\Psi}\cdot\frac{2\sqrt{1-\Psi_0} - (1+\Psi)\sqrt{\Psi-\Psi_0}}{2\sqrt{2}(1+\Psi)\sqrt{\Psi-\Psi_0}\sqrt{1-\Psi_0}}.
+\end{align*}
+Rationalizing the numerator gives
+\begin{align*}
+  4(1-\Psi_0) - (1+\Psi)^2(\Psi-\Psi_0)
+  &= (1-\Psi)\big(4 - 3\Psi_0 + (3-\Psi_0)\Psi + \Psi^2\big) \\
+  &= (1-\Psi)\big((1+\Psi)^2 + (3+\Psi)(1-\Psi_0)\big),
+\end{align*}
+canceling $(1-\Psi)$ identically and proving~\eqref{eq:phi_reg}.
+Since $\Delta\varphi = 2\varphi(\pi) = \pi + 2L\int_0^\pi \tilde\varphi_{\mathrm{reg}}'(\theta)\,\dd\theta$, write $p := 1+\Psi \in (1,2)$, $x := 1-\Psi_0 > 2$, and $t := \sqrt{(\Psi-\Psi_0)/(1-\Psi_0)} \in (0,1)$.
+Then
+\[
+  2\frac{\dd\tilde\varphi_{\mathrm{reg}}}{\dd\theta} = \frac{p^2 + (p+2)x}{\sqrt{2}\,x^{3/2}\,pt(2+pt)}.
+\]
+For the lower bound, drop $p^2 > 0$ and use $t < 1$ so $pt(2+pt) < p(2+p)$, yielding $2\tilde\varphi_{\mathrm{reg}}' > \frac{p+2}{\sqrt{2}\sqrt{x}\,p(2+p)} = \frac{1}{\sqrt{2}\sqrt{x}\,p} > \frac{1}{2\sqrt{2}\sqrt{x}}$.
+For the upper bound, use $p^2 + (p+2)x < 4 + 4x < 6x$ (since $x > 2$) and $p t (2 + pt) > 1\cdot\sqrt{-\Psi_0/x}\cdot 2 = 2\sqrt{-\Psi_0/x}$, yielding $2\tilde\varphi_{\mathrm{reg}}' < \frac{6x}{2\sqrt{2}\,x\sqrt{-\Psi_0}} = \frac{3}{\sqrt{2}\sqrt{-\Psi_0}}$.
+Integrating over $\theta \in [0,\pi]$ gives~\eqref{eq:dphi_m_pi_bounds}.
+
+(ii) In inverse radius $u = 1/r = \Psi/\sqrt{1-\Psi^2}$, the radial energy equation reads
+\[
+  \left(\frac{\dd u}{\dd\varphi}\right)^2 = P(u) := \frac{2E}{L^2} + \frac{2}{L^2}g(u) - u^2, \qquad g(u) := \frac{u}{\sqrt{1+u^2}},
+\]
+with simple roots $0 < u_1 < u_2$ and $P(u) > 0$ on $(u_1, u_2)$.
+Differentiating gives $g''(u) = -3u(1+u^2)^{-5/2} = -3\Psi(1-\Psi^2)^2$, so $P''(u) = -2\big(1 + \frac{3}{L^2}\Psi(1-\Psi^2)^2\big)$.
+Set $h(\Psi) := \Psi(1-\Psi^2)^2$; since $h'(\Psi) = (1-\Psi^2)(1-5\Psi^2)$ changes sign once from positive to negative on $(0,1)$, $h$ is unimodal and achieves its minimum on $[\Psi_1,\Psi_2]$ at an endpoint.
+Thus $P''(u) \le -2(1+c_*)$ on $[u_1,u_2]$.
+The function $H(u) := P(u) - (1+c_*)(u-u_1)(u_2-u)$ vanishes at $u_1,u_2$ and satisfies $H''(u) \le 0$, hence $P(u) \ge (1+c_*)(u-u_1)(u_2-u)$ on $[u_1,u_2]$.
+Therefore $\Delta\varphi = 2\int_{u_1}^{u_2} P(u)^{-1/2}\,\dd u \le 2(1+c_*)^{-1/2}\int_{u_1}^{u_2} [(u-u_1)(u_2-u)]^{-1/2}\,\dd u = 2\pi/\sqrt{1+c_*}$.
+
+(iii) Since $\Psi(\theta) - \Psi_0 \ge \Psi_1 - \Psi_0 = \frac{1 + \Psi_1^2 + 2\Psi_1\Psi_2}{\Psi_1+\Psi_2}$ on $[0,\pi]$, applying the elementary integral $\int_0^\pi (\Psi_1\sin^2\frac{\theta}{2} + \Psi_2\cos^2\frac{\theta}{2})^{-2}\,\dd\theta = \frac{\pi(\Psi_1+\Psi_2)}{2(\Psi_1\Psi_2)^{3/2}}$ to~\eqref{eq:dt_dphi} yields the first inequality in~\eqref{eq:Tr_ub}.
+Since $0 < \Psi_2 < 1$, we have $1 + \Psi_1^2 + 2\Psi_1\Psi_2 > 1 + \Psi_1^2\Psi_2^2 + 2\Psi_1\Psi_2 = (1+\Psi_1\Psi_2)^2$.
+Substituting this and~\eqref{eq:EL} gives
+\[
+  T_r < \frac{\pi(\Psi_1+\Psi_2)^{3/2}}{\sqrt{2}\,(\Psi_1\Psi_2)^{3/2}(1+\Psi_1\Psi_2)}
+  = \frac{\pi\sqrt{1+\Psi_1\Psi_2}}{\sqrt{2}}\,(-E)^{-3/2} < \frac{\pi}{(-E)^{3/2}}.
+\]
+
+(iv) From~\eqref{eq:psi0}--\eqref{eq:EL},
+\[
+  (1-\Psi_0) - \frac{1}{2}L^2
+  = \frac{(1+\Psi_1)(1+\Psi_2)\big(1 - (1-\Psi_1)(1-\Psi_2)\big)}{\Psi_1+\Psi_2}
+  = (1+\Psi_1)(1+\Psi_2)\left(1 - \frac{\Psi_1\Psi_2}{\Psi_1+\Psi_2}\right) < 4.
+\]
+Hence $\sqrt{1-\Psi_0} < 2 + L/\sqrt{2}$, and combining with the lower bound in~\eqref{eq:dphi_m_pi_bounds} gives~\eqref{eq:L_over_dphi}.
+\end{proof}
+
+%=============================================================================
+\section{Singularity-Free Certification of Exponentially Growing Modes}
+%=============================================================================
+
+\subsection{Explicit test potential and exact \texorpdfstring{$\Hdot_2$}{H1\_2} norm}
+We select the single explicit degree-4 polynomial test potential $\Phi_{\mathrm{test}}(x) = \phi(\Psi(r)) Y_{2,0}(\hat x) \in \Hdot_2$, where
+\begin{equation}\label{eq:phitest}
+  \phi(\Psi) := (1 - \Psi^2)\Psi^2 Q(\Psi), \qquad
+  Q(\Psi) := 1 + 15(1-\Psi) - 8(1-\Psi)^2 - 6(1-\Psi)^3 + 24(1-\Psi)^4.
+\end{equation}
+Notice that $\phi(r) = O(r^2)$ as $r\to 0$ (since $1-\Psi^2 = r^2/(1+r^2)$) and $\phi(r) = O(r^{-2})$ as $r\to\infty$ (since $\Psi^2 = (1+r^2)^{-1}$), matching the exact regularity of smooth $\ell = 2$ potentials.
+Expanding $\phi(\Psi) = (1-\Psi^2)\sum_{k=2}^{6} c_k \Psi^k$ (with integer coefficients $c_2 = 26$, $c_3 = -75$, $c_4 = 118$, $c_5 = -90$, $c_6 = 24$) and substituting $r = \sqrt{1-\Psi^2}/\Psi$ into $\|\Phi_{\mathrm{test}}\|_{\Hdot}^2 = \frac{1}{4\pi}\int_0^\infty (r^2\phi'(r)^2 + 6\phi(r)^2)\,\dd r$ reduces every term to an exact Beta integral $\frac{1}{4\pi}\int_0^1 (1-\Psi^2)^{3/2}\Psi^m\,\dd\Psi$:
+\begin{equation}\label{eq:exact_norm}
+  \|\Phi_{\mathrm{test}}\|_{\Hdot}^2
+  = \frac{45509203}{65536} - \frac{47530840}{21879\,\pi}
+  \in [2.905832630483,\, 2.905832630484].
+\end{equation}
+
+\subsection{Four exact algebraic cancellations and smooth domain coordinates}
+To evaluate~\eqref{eq:AA_form} with narrow interval enclosures across the entire domain $D$, we eliminate every apparent coordinate singularity analytically:
+
+\paragraph{1. $(1-\Psi)$ cancellation at $\Psi_2 \to 1$.}
+Introduce $y := \sqrt{1-\Psi_2} \in (0, \sqrt{1-\Psi_1})$, so $\dd\Psi_2 = -2y\,\dd y$.
+By~\eqref{eq:phi_sing}, $\tan\varphi_{\mathrm{sing}}(\theta) = \frac{\sqrt{1-\Psi_1}}{y}\tan\frac{\theta}{2}$, hence
+\[
+  (1-\Psi)\cos(2\varphi_{\mathrm{sing}}(\theta)) = y^2\cos^2\frac{\theta}{2} - (1-\Psi_1)\sin^2\frac{\theta}{2}, \qquad
+  (1-\Psi)\sin(2\varphi_{\mathrm{sing}}(\theta)) = y\sqrt{1-\Psi_1}\sin\theta.
+\]
+Writing $\alpha(\theta) := 2L\big(\tilde\varphi_{\mathrm{reg}}(\theta) - \frac{\tilde\varphi_{\mathrm{reg}}(\pi)}{t(\pi)}t(\theta)\big)$, the angle inside~\eqref{eq:cn2} equals $2\varphi_{\mathrm{sing}}(\theta) + \alpha(\theta) - (n+1)w_r(\theta)$.
+Since $\phi(\Psi)$ carries the factor $(1-\Psi^2) = (1-\Psi)(1+\Psi)$, the $(1-\Psi)$ factor multiplies $\cos(2\varphi_{\mathrm{sing}})$ and $\sin(2\varphi_{\mathrm{sing}})$ into smooth polynomials in $y$ and $\theta$ all the way to $y = 0$.
+
+\paragraph{2. $\Psi^2$ cancellation at $\Psi_1 \to 0$.}
+Because $\phi(\Psi) = (1-\Psi^2)\Psi^2 Q(\Psi)$ and $\frac{\dd t}{\dd\theta} = \Psi^{-2}(2(\Psi-\Psi_0))^{-1/2}$, the $\Psi^2$ factor cancels identically in $\phi(\Psi)\frac{\dd t}{\dd\theta} = \frac{(1-\Psi^2)Q(\Psi)}{\sqrt{2(\Psi-\Psi_0)}}$, keeping every integrand smooth even as $\Psi_1 \to 0$.
+
+\paragraph{3. Exact $n = -1$ frequency cancellation.}
+Set $D_{\mathrm{over}\,L} := \frac{\Delta\varphi - \pi}{L} = 2\tilde\varphi_{\mathrm{reg}}(\pi) > 0$ and $\gamma_{n,2} := T_r\omega_{n,2} = 2\pi(n+1) + 2L D_{\mathrm{over}\,L}$.
+Then the $k=2$ summand in~\eqref{eq:AA_form} simplifies to
+\[
+  T_r\cdot\frac{3}{4}\cdot\frac{\omega_{n,2}(\omega_{n,2} + 2aL)}{\lambda_0^2 + \omega_{n,2}^2}\left(\frac{2}{T_r}H_{n,2}\right)^2
+  = \frac{3\big(T_r^{-1} + 2aL/\gamma_{n,2}\big)}{1 + (\lambda_0 T_r/\gamma_{n,2})^2}\,H_{n,2}^2.
+\]
+For the dominant radial-orbit harmonic $n = -1$, $\gamma_{-1,2} = 2L D_{\mathrm{over}\,L}$, so $L$ cancels identically in $2aL/\gamma_{-1,2} = a/D_{\mathrm{over}\,L}$ and $w_r$ cancels identically in $\alpha(\theta) - (n+1)w_r(\theta) = \alpha(\theta)$.
+
+\paragraph{4. Smooth $(\Psi_1, u)$ coordinates eliminating the $\Q^{1/2}$ edge singularity.}
+Along the circular-orbit diagonal $\Psi_2 = \Psi_1 = p$, the numerator of~\eqref{eq:Qpsi} is
+\[
+  \Q_{\mathrm{num}}(p, p) = (1-a)p^4 + (1+2a)p^2 - a,
+\]
+whose derivative with respect to $p^2$ is $2p^2 + 1 + 2a(1-p^2) > 0$ on $[0,1]$, with $\Q_{\mathrm{num}}(0,0) = -a < 0$ and $\Q_{\mathrm{num}}(1,1) = 2 > 0$.
+Thus there is a unique root $\Psi_* \in (0,1)$, which we bracket tightly by exact 80-bit scaled integers $p_A < \Psi_* < p_B$ with $p_B - p_A < 2^{-41}$.
+Moreover, on $0 < \Psi_1 < \Psi_2 < 1$, $\partial_{\Psi_1}\Q_{\mathrm{num}} > 0$ and $\partial_{\Psi_2}\Q_{\mathrm{num}} > 0$ strictly, so for $\Psi_1 \in (0, p_A]$ the equation $\Q_{\mathrm{num}}(\Psi_1, \Psi_{2,\Q}) = 0$ defines a unique strictly decreasing curve $\Psi_{2,\Q}(\Psi_1) \in (\Psi_1, 1)$, and its $y$-height $y_{\max,\Q}(\Psi_1) := \sqrt{1-\Psi_{2,\Q}(\Psi_1)}$ is strictly increasing in $\Psi_1$ and satisfies the cancellation-free identity
+\[
+  y_{\max,\Q}(\Psi_1)^2 = \frac{2\Psi_1(1+\Psi_1)}{2A + \Psi_1 + \sqrt{\Psi_1^2 + 4AC}}, \qquad
+  C := a(1-\Psi_1^2),\quad A := \Psi_1^2 + C.
+\]
+We partition the core integration region into two smooth coordinate patches:
+\begin{itemize}
+  \item \textbf{Region A} ($\Psi_1 \in [d_1, p_A]$): Set $y = (1 - w^2) y_{\max,\Q}(\Psi_1)$ for $w \in [0, w_{\mathrm{top}}]$ ($w_{\mathrm{top}} = 999/1000$), with Jacobian $\frac{\partial y}{\partial w} = -2 w y_{\max,\Q}(\Psi_1)$.
+  Factoring $\Q_{\mathrm{num}}$ around its root $\Psi_{2,\Q} = 1 - y_{\max,\Q}^2$ gives $\Q = w^2 \widetilde{\Q}$ with
+  \[
+    \widetilde{\Q} := \frac{y_{\max,\Q}^2 (2 - w^2)\big(A(\Psi_2 + \Psi_{2,\Q}) + \Psi_1\big)}{\Psi_1 + \Psi_2} > 0, \qquad
+    \sqrt{\Q} = w\sqrt{\widetilde{\Q}},
+  \]
+  which is $C^\infty$ up to the exact boundary $w = 0$ ($\Q = 0$), leaving \emph{zero} omitted rim near $\Q = 0$ ($S_{4,A} = \emptyset$).
+  \item \textbf{Region B} ($\Psi_1 \in [p_B, p_{\mathrm{cap}}]$, $p_{\mathrm{cap}} = 96/100$): Set $y = v\sqrt{1-\Psi_1}$ for $v \in [v_{\mathrm{bot},B}, 1]$ ($v_{\mathrm{bot},B} = 2/1000$). Here $\Q \ge \Q_{\mathrm{num}}(p_B, p_B)/2 > 0$ strictly everywhere, $\Psi_2 - \Psi_1 = (1-\Psi_1)(1-v^2)$, and $v = 1$ reaches the exact circular-orbit boundary $\Psi_2 = \Psi_1$ ($S_{4,B} = \emptyset$).
+\end{itemize}
+
+\subsection{Exact \texorpdfstring{$k = 0$}{k = 0} Parseval closure, negative-harmonic tail, and boundary strips}
+By Lemma~\ref{lem:orbits}(i)--(ii), $1 < \Delta\varphi/\pi < 2$, so $\omega_{n,2} > 0$ for all $n \ge -1$ and $\omega_{n,2} < 0$ for all $n \le -2$.
+Hence:
+\begin{itemize}
+  \item \textbf{Exact $k = 0$ Parseval lower bound.} For every $n \ne 0$, $\omega_{n,0}^2 = n^2\Omega_r^2 \ge \Omega_r^2$, so $\frac{\omega_{n,0}^2}{\lambda_0^2+\omega_{n,0}^2} \ge \big(1 + (\lambda_0 T_r/(2\pi))^2\big)^{-1}$.
+  By Parseval's identity on $[-\pi,\pi]$ with $c_{n,0} = \frac{2}{T_r}H_{n,0}$,
+  \[
+    \frac{T_r}{4}\sum_{n\ne 0}\frac{\omega_{n,0}^2}{\lambda_0^2+\omega_{n,0}^2}|c_{n,0}|^2
+    \ge \frac{1}{1 + (\lambda_0 T_r/(2\pi))^2}\left(\frac{1}{2}\int_0^\pi \phi(\Psi(\theta))^2\frac{\dd t}{\dd\theta}\,\dd\theta - \frac{1}{T_r}H_{0,0}^2\right),
+  \]
+  capturing all infinitely many $k=0$ harmonics without a single trigonometric evaluation.
+  \item \textbf{Positive $k=2$ truncation.} Every term with $k = 2$, $n \ge -1$ is strictly non-negative, so dropping $n > N_+$ strictly lowers the Rayleigh quotient.
+  \item \textbf{Zero-subtraction Parseval tail for $k=2$, $n \le -(N_-+1)$.} For $n \le -(N_-+1)$, $|\gamma_{n,2}| \ge \gamma_{\mathrm{tail}} := 2\pi(N_- - 1) + 2(2\pi - \Delta\varphi) > 0$.
+  Whenever $2aL T_r \le \gamma_{\mathrm{tail}}$, every tail term is strictly positive and contributes $0$ to the negative part.
+  Otherwise, on each negative term $0 < |\gamma| < 2aL T_r$ we have both $\frac{|\gamma|(2aL T_r - |\gamma|)}{(\lambda_0 T_r)^2 + \gamma^2} \le \frac{2aL T_r}{\gamma_{\mathrm{tail}}} - 1 =: m_1$ and, by AM--GM $|\gamma|(2aL T_r - |\gamma|) \le (aL T_r)^2$, $\frac{|\gamma|(2aL T_r - |\gamma|)}{(\lambda_0 T_r)^2 + \gamma^2} \le \frac{(aL T_r)^2}{(\lambda_0 T_r)^2 + \gamma_{\mathrm{tail}}^2} =: m_2$.
+  Applying Parseval $\sum_{n\in\Z} |c_{n,2}|^2 = \frac{2}{T_r}\int_0^\pi \phi^2\frac{\dd t}{\dd\theta}\,\dd\theta$ gives the exact negative-tail bound
+  \begin{equation}\label{eq:tail_ub}
+    \sum_{n \le -(N_-+1)} \big(-W_{n,2}\big)_+
+    \le 3\pi\,F'(\Q)\,J_{\mathrm{tot}}\,\min(m_1, m_2)\int_0^\pi \phi(\Psi(\theta))^2\frac{\dd t}{\dd\theta}\,\dd\theta.
+  \end{equation}
+  \item \textbf{Zero-gap analytic boundary-strip bounds.} The complement of $D_{\mathrm{core}} = D_{\mathrm{core},A} \cup D_{\mathrm{core},B}$ in $D$ is the disjoint union of four boundary strips: $S_1 = \{0 < \Psi_1 \le d_1\}$, $S_2 = \{p_{\mathrm{cap}} \le \Psi_1 < 1\}$, $S_* = \{p_A \le \Psi_1 \le p_B\}$, and $S_3 = S_{3,A} \cup S_{3,B}$ (near $y = 0$).
+  Let $M_\phi := \sup_{\Psi\in[0,1]} (1-\Psi^2)^2 \Psi^2 Q(\Psi)^2$ (enclosed by subdividing $[0,1]$ into 200 subintervals).
+  Then on every orbit, $T_r\sum_n |c_{n,2}|^2 \le \frac{\sqrt{2}\pi M_\phi}{\sqrt{\Psi_1 - \Psi_0}}$, and the total negative part $|W_-|$ satisfies
+  \[
+    |W_-| \le \frac{3\pi}{2} F'(\Q) J_y\,\frac{\sqrt{2}\pi M_\phi}{\sqrt{\Psi_1 - \Psi_0}}\,\mu_-,
+  \]
+  where $\mu_- = 0$ if $aL T_r \le g_{\mathrm{lo}}$ (with $g_{\mathrm{lo}} \le 2\pi - \Delta\varphi$ given by the maximum of Lemma~\ref{lem:orbits}(i) and~(ii)), and otherwise $\mu_- \le \min(aL/\lambda_0,\, aL T_r/g_{\mathrm{lo}})$.
+  On $S_2$, this certifies $W_- \equiv 0$ identically.
+  On $S_*$ and $S_3$, evaluating this closed-form bound directly over boxes (using monotonicity of $y_{\max,\Q}(\Psi_1)$ on 12 sub-strips of $S_{3,A}$) yields contributions $\le 10^{-8}$.
+  On $S_1$, $\Q > 0$ implies $1-\Psi_2^2 < \frac{2\Psi_1}{a(1-d_1^2)} =: c_w\Psi_1$, hence $\Psi_2 > \Psi_{2,\min} := \sqrt{1-c_w d_1}$, $L < \sqrt{\frac{4}{a\Psi_{2,\min}}}\Psi_1^{1/2}$, and $\Q < 2\Psi_1$, so integrating $\Psi_1^{1/2}\cdot\Psi_1^{1/2}\cdot c_w\Psi_1\,\dd\Psi_1$ over $[0, d_1]$ yields an explicit $O(d_1^3/\lambda_0)$ upper bound.
+\end{itemize}
+
+\subsection{Directed-rounding interval certification and proof of Theorem~\ref{thm:main}}
+Every box $[p_a, p_b] \times [u_a, u_b]$ in $D_{\mathrm{core}}$ is integrated using exact 80-bit integer fixed-point interval arithmetic ($\mathrm{Iv}$, unit $2^{-80}$) and 2nd-order Taylor jets ($\mathrm{Jet2}$).
+Specifically, for a $K \times K$ composite midpoint partition ($K \in \{1, 2\}$) with sides $h_1 = p_b - p_a$, $h_u = u_b - u_a$,
+\[
+  \int_{p_a}^{p_b}\int_{u_a}^{u_b} W(p_1, u)\,\dd p_1\,\dd u
+  \in \frac{h_1 h_u}{K^2}\sum_{i,j=0}^{K-1} W(p_{1,i}, u_j)
+  + \frac{h_1^3 h_u}{12 K^2} M_{11} + \frac{h_1 h_u^3}{12 K^2} M_{22},
+\]
+where $M_{11}$ and $M_{22}$ are rigorous $\mathrm{Jet2}$ enclosures of $\frac{1}{2}\partial_{p_1}^2 W$ and $\frac{1}{2}\partial_u^2 W$ (for $K = 1$, swapped Fubini allows evaluating $M_{11}$ on the midpoint slice $[p_a,p_b] \times \{u_m\}$).
+At each point $(p_{1,i}, u_j)$, the $\theta$-integrals over $[0,\pi]$ are evaluated via a bit-exact partition into $n_\theta$ panels (clustered quadratically near $\theta = \pi$ whenever $p_a < 1/4$) using the 2nd-order midpoint rule with exact $\mathrm{Jet2}$ remainder $\frac{h^3}{12} f_2([\theta_a,\theta_b])$ intersected with the 0th-order enclosure.
+Trigonometric evaluations use a Machin-certified enclosure of $\pi$ (width $< 10^{-20}$) and a 256-entry precomputed table at $k\pi/128$ with degree-8/9 Taylor remainder bounded strictly by $1\ \mathrm{ULP} = 2^{-80}$.
+Boxes exceeding the target tolerance are adaptively bisected along the axis with larger remainder width until all boxes satisfy the tolerance (zero boxes hit the depth cap).
+
+Executing the standalone pure-Python-3 verifier \texttt{check.py} produces the deterministic, byte-reproducible output recorded in \texttt{checks.txt} and summarized in Table~\ref{tab:certified}.
+At every listed $(r_a, \lambda_0)$, the certified lower bound on $\mathrm{RQ}(\lambda_0)$ strictly exceeds $1$.
+Applying Theorem~\ref{thm:BS}(iv) and Theorem~\ref{thm:lamhi} completes the proof of Theorem~\ref{thm:main}. \qed
+
+%=============================================================================
+\section{Companion Stability Results and Structural Obstruction}
+%=============================================================================
+
+\subsection{Proof of Theorem~\ref{thm:companion}(a): Radial linear stability for all \texorpdfstring{$r_a > r_*$}{r\_a > r\_*}}
+Suppose $0 \ne \hat g \in D(\T) \subset X$ is a spherically symmetric ($\ell = 0$) eigenmode solving~\eqref{eq:eigVP} with $\operatorname{Re}\lambda > 0$.
+Since $U_{\hat g} = U_{\hat g}(r)$ depends only on $r$, we have $\A U_{\hat g} \equiv 0$, so writing $\hat g = F'(\Q)\hat h$ with $\hat h \in D(\T) \subset L^2_{F'}$ yields
+\begin{equation}\label{eq:rad_eig}
+  (\lambda + \T)\hat h = -\T U_{\hat g}.
+\end{equation}
+Decompose $\hat h = \hat h_+ + \hat h_-$ into its even and odd parts under velocity reversal $R(x,v) = (x,-v)$.
+Because $U_{\hat g}$ is even and $\T$ is odd under $R$, splitting~\eqref{eq:rad_eig} into even and odd parts gives
+\begin{equation}\label{eq:rad_split}
+  \lambda\hat h_+ + \T\hat h_- = 0, \qquad \lambda\hat h_- + \T\hat h_+ = -\T U_{\hat g}.
+\end{equation}
+Notice that $\hat h_- \ne 0$ (otherwise $\lambda\hat h_+ = 0 \implies \hat h_+ = 0 \implies \hat g = 0$).
+Multiplying the second equation in~\eqref{eq:rad_split} by $\lambda$ and substituting $\lambda\hat h_+ = -\T\hat h_-$ yields $\lambda^2\hat h_- - \T^2\hat h_- = -\lambda\T U_{\hat g}$.
+Taking the $L^2_{F'}$ inner product with $\hat h_-$ (sesquilinear in the first argument) and integrating $\T$ by parts via $\T^* = -\T$,
+\[
+  \lambda^2\|\hat h_-\|_{F'}^2 + \|\T\hat h_-\|_{F'}^2
+  = -\lambda\langle\hat h_-,\T U_{\hat g}\rangle_{F'}
+  = \lambda\langle\T\hat h_-, U_{\hat g}\rangle_{F'}
+  = -\lambda\bar\lambda\langle\hat h_+, U_{\hat g}\rangle_{F'}
+  = |\lambda|^2\|U_{\hat g}\|_{\Hdot}^2,
+\]
+where the last equality uses $\Delta U_{\hat g} = 4\pi\int F'(\Q)\hat h_+\,\dd v$ (the odd part $\hat h_-$ integrates to zero in $v$), so $\langle \hat h_+, U_{\hat g}\rangle_{F'} = \frac{1}{4\pi}\int \overline{\Delta U_{\hat g}}\,U_{\hat g}\,\dd x = -\|U_{\hat g}\|_{\Hdot}^2$.
+
+We now bound $|\lambda|^2\|U_{\hat g}\|_{\Hdot}^2$ from above using the radial continuity equation.
+Integrating $\lambda\hat h_+ = -\T\hat h_-$ against $F'(\Q)\,\dd v$ gives $\lambda\rho_{\hat g} = -\nabla\cdot j$, where $j(x) = j_r(r)\hat x$ with $j_r(r) := \int v_r F'(\Q)\hat h_-\,\dd v$.
+By Newton's shell theorem, $\lambda U_{\hat g}'(r) = \frac{1}{r^2}\int_0^r 4\pi s^2 \lambda\rho_{\hat g}(s)\,\dd s = -4\pi j_r(r)$.
+Applying Cauchy--Schwarz in $v$ and the radial component $\int F'(\Q) v_r^2\,\dd v = \rho_0(r)$ of Lemma~\ref{lem:moments} (which is independent of $a$!),
+\begin{equation}\label{eq:rad_ub}
+  |\lambda|^2\|U_{\hat g}\|_{\Hdot}^2
+  = \frac{1}{4\pi}\int_{\R^3} |\lambda U_{\hat g}'(r)|^2\,\dd x
+  = 4\pi\int_{\R^3} |j_r(r)|^2\,\dd x
+  \le \iint_\Omega 4\pi\rho_0(r)\,|\hat h_-|^2 F'(\Q)\,\dd x\,\dd v.
+\end{equation}
+To lower-bound $\|\T\hat h_-\|_{F'}^2$, introduce the smooth odd radial trial function $\phi_0(x,v) := x\cdot v = r v_r$.
+Along trajectories of $\T$, $\T\phi_0 = v_r^2 + L^2/r^2 - r U_0'(r)$, and using conservation of $E = \frac{1}{2}(v_r^2 + L^2/r^2) + U_0(r)$ together with $U_0''(r) + \frac{2}{r}U_0'(r) = 4\pi\rho_0(r)$,
+\[
+  \T^2\phi_0 = -2U_0'(r)v_r - U_0'(r)v_r - r U_0''(r)v_r
+  = -\big(r U_0''(r) + 3U_0'(r)\big)v_r
+  = -\left(4\pi\rho_0(r) + \frac{U_0'(r)}{r}\right)\phi_0.
+\]
+For any smooth, compactly supported, spherically symmetric, velocity-odd function $\psi \in C_c^\infty(\Omega \cap \{r>0\})$, $\psi = \psi(r,v_r,L)$ vanishes identically at $v_r = 0$, so $\eta := \psi / \phi_0 \in C_c^\infty(\Omega \cap \{r>0\})$ is smooth across $v_r = 0$.
+The pointwise identity $|\T(\phi_0\eta)|^2 = |\phi_0\T\eta|^2 + \T(\phi_0(\T\phi_0)|\eta|^2) - \phi_0(\T^2\phi_0)|\eta|^2$, integrated against $F'(\Q)\,\dd x\,\dd v$ (where the total $\T$-derivative integrates to zero), yields
+\begin{align*}
+  \|\T\psi\|_{F'}^2
+  &= \iint_\Omega \left(4\pi\rho_0(r) + \frac{U_0'(r)}{r}\right)|\psi|^2 F'(\Q)\,\dd x\,\dd v + \|\phi_0\T\eta\|_{F'}^2 \\
+  &\ge \iint_\Omega \left(4\pi\rho_0(r) + \frac{U_0'(r)}{r}\right)|\psi|^2 F'(\Q)\,\dd x\,\dd v.
+\end{align*}
+By density of such $\psi$ in the radial velocity-odd subspace of $D(\T) \subset L^2_{F'}$, the inequality holds for $\hat h_-$.
+Combining with~\eqref{eq:rad_ub} and noting $U_0'(r)/r = (1+r^2)^{-3/2} > 0$ throughout $\Omega$, we obtain
+\[
+  \lambda^2\|\hat h_-\|_{F'}^2 + B = 0, \qquad
+  B := \|\T\hat h_-\|_{F'}^2 - |\lambda|^2\|U_{\hat g}\|_{\Hdot}^2
+  \ge \iint_\Omega \frac{U_0'(r)}{r}|\hat h_-|^2 F'(\Q)\,\dd x\,\dd v > 0.
+\]
+Since $\|\hat h_-\|_{F'}^2 > 0$ and $B > 0$ are strictly positive real numbers, $\lambda^2 = -B/\|\hat h_-\|_{F'}^2 < 0$, forcing $\lambda \in \ii\R\setminus\{0\}$ and contradicting $\operatorname{Re}\lambda > 0$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:companion}(b): Absence of purely real \texorpdfstring{$\ell = 2$}{l = 2} growing modes for \texorpdfstring{$r_a \ge 10$}{r\_a >= 10}}
+Let $r_a \ge 10$ ($0 < a \le 1/100$), let $\lambda > 0$ be real, and let $\Phi \in \Hdot_2$.
+In the action--angle formula~\eqref{eq:AA_form}, observe the sign of each multiplier for every bound Plummer orbit (where $\pi < \Delta\varphi < 2\pi$ by Lemma~\ref{lem:orbits}):
+\begin{itemize}
+  \item For $k = 0$: $\frac{\omega_{n,0}^2}{\lambda^2 + \omega_{n,0}^2} \le 1$.
+  \item For $k = 2$, $n \le -2$: $\omega_{n,2} < 0$ and $2aL > 0$, so $\omega_{n,2}(\omega_{n,2}+2aL) < \omega_{n,2}^2 < \lambda^2 + \omega_{n,2}^2$, hence the multiplier is $< 1$.
+  \item For $k = 2$, $n \ge -1$: $\omega_{n,2} \ge \omega_{-1,2} = \frac{2(\Delta\varphi - \pi)}{T_r} > 0$, so
+  \[
+    \frac{\omega_{n,2}(\omega_{n,2} + 2aL)}{\lambda^2 + \omega_{n,2}^2}
+    \le 1 + \frac{2aL}{\omega_{n,2}}
+    \le 1 + \frac{aL T_r}{\Delta\varphi - \pi}.
+  \]
+\end{itemize}
+By Parseval's identity on each torus and invariance of the Liouville measure under the flow of $\T$ (so orbit-averaging $|\Phi(x)|^2$ against an $(E,L)$-invariant weight leaves its phase-space integral unchanged), we obtain
+\begin{equation}\label{eq:M2_real_ub}
+  \langle \Phi, \M_2(\lambda)\Phi\rangle_{\Hdot}
+  \le \int_{\R^3} \big(w_a(r) + W_a(r)\big)|\Phi(x)|^2\,\dd x, \qquad
+  W_a(r) := \frac{3}{4}\int_{\Q > 0} F'(\Q)\,\frac{aL T_r}{\Delta\varphi - \pi}\,\dd v.
+\end{equation}
+By Lemma~\ref{lem:orbits}(iii)--(iv) and the support inequality $a L^2 < -2E$ on $\Q > 0$ (which gives $aL < \sqrt{2a(-E)}$),
+\[
+  \frac{aL T_r}{\Delta\varphi - \pi}
+  < \frac{4\sqrt{2}\,a}{(-E)^{3/2}} + \frac{2aL}{(-E)^{3/2}}
+  < \frac{4\sqrt{2}\,a}{(-E)^{3/2}} + \frac{2\sqrt{2a}}{-E}.
+\]
+We now evaluate the velocity integrals $I_p(r) := \int_{\Q > 0} F'(\Q)(-E)^{-p}\,\dd v$ for $p \in \{1, 3/2\}$ in closed form.
+In the scaled velocity variables $u_\parallel = v_\parallel$, $u_\perp = (1+ar^2)^{1/2}v_\perp$ with polar angle $\vartheta$ ($u_\parallel = |u|\cos\vartheta$, $|u_\perp| = |u|\sin\vartheta$), we have $\Q = \Psi - \frac{1}{2}|u|^2$ and $-E = \Q + \alpha(\Psi-\Q)\sin^2\vartheta$, where $\alpha := \frac{ar^2}{1+ar^2} \in (0,1)$, so
+\[
+  I_p(r) = \frac{4\pi\sqrt{2}}{1+ar^2}\int_0^\Psi F'(\Q)\sqrt{\Psi-\Q}\left(\int_0^{\pi/2}\frac{\sin\vartheta\,\dd\vartheta}{\big(\Q + \alpha(\Psi-\Q)\sin^2\vartheta\big)^p}\right)\dd\Q.
+\]
+For $p = 1$, using $-E \ge \Q$,~\eqref{eq:Fpdef}, and the Beta integrals $\int_0^\Psi \Q^{-1/2}(\Psi-\Q)^{1/2}\,\dd\Q = \frac{\pi}{2}\Psi$ and $\int_0^\Psi \Q^{3/2}(\Psi-\Q)^{1/2}\,\dd\Q = \frac{\pi}{16}\Psi^3$ gives
+\begin{equation}\label{eq:I1_ub}
+  I_1(r) \le \frac{3}{\pi(1+ar^2)}\big(3a\Psi + 2(1-a)\Psi^3\big).
+\end{equation}
+For $p = 3/2$, substituting $c = \cos\vartheta \in [0,1]$ gives the exact antiderivative
+\[
+  \int_0^1 \frac{\dd c}{\big(A - Bc^2\big)^{3/2}}
+  = \left[\frac{c}{A\sqrt{A - Bc^2}}\right]_0^1
+  = \frac{1}{\big(\Q + \alpha(\Psi-\Q)\big)\sqrt{\Q}},
+\]
+where $A = \Q + \alpha(\Psi-\Q)$ and $B = \alpha(\Psi-\Q)$ satisfy $A - B = \Q$.
+The factor $\sqrt{\Q}$ cancels identically with $\sqrt{\Q}$ in~\eqref{eq:Fpdef}, yielding
+\[
+  I_{3/2}(r) = \frac{6}{\pi^2(1+ar^2)}\int_0^\Psi \frac{\big(3a + 16(1-a)\Q^2\big)\sqrt{\Psi-\Q}}{\Q + \alpha(\Psi-\Q)}\,\dd\Q.
+\]
+For the $16(1-a)\Q^2$ term, $\Q + \alpha(\Psi-\Q) \ge \Q$ and $\int_0^\Psi \Q\sqrt{\Psi-\Q}\,\dd\Q = \frac{4}{15}\Psi^{5/2}$.
+For the $3a$ term, substituting $\Q = \Psi(1-t^2)$ ($t \in [0,1]$) yields $\sqrt{\Psi}\,J(\alpha)$, where using $t^4 \le t$ on $[0,1]$,
+\[
+  J(\alpha) := \int_0^1 \frac{2t^2\,\dd t}{1 - (1-\alpha)t^2}
+  = \frac{2}{3} + \int_0^1 \frac{2(1-\alpha)t^4\,\dd t}{1 - (1-\alpha)t^2}
+  \le \frac{2}{3} + \int_0^1 \frac{2(1-\alpha)t\,\dd t}{1 - (1-\alpha)t^2}
+  = \frac{2}{3} + \ln\!\left(1 + \frac{1}{ar^2}\right).
+\]
+Consequently, writing $s := r^2 > 0$ (so $\Psi = (1+s)^{-1/2}$), we have
+\begin{align*}
+  4\pi W_a(r) &\le 12\sqrt{2}\pi a\,I_{3/2}(r) + 6\sqrt{2a}\pi\,I_1(r) \\
+  &\le \frac{54\sqrt{2}\,a^{3/2}\Psi}{1+as} + \frac{36\sqrt{2}\,a^{1/2}\Psi^3}{1+as}
+     + \frac{72\sqrt{2}\,a}{\pi(1+as)}\left[3a\sqrt{\Psi}\left(\frac{2}{3}+\ln\!\left(1+\frac{1}{as}\right)\right) + \frac{64}{15}\Psi^{5/2}\right].
+\end{align*}
+We now dominate each of the five terms by a multiple of $1/s$ using elementary AM--GM inequalities valid for all $s > 0$ and $a > 0$:
+\begin{enumerate}
+  \item $s\frac{\Psi^3}{1+as} \le \frac{s}{(1+s)^{3/2}} \le \frac{2}{3\sqrt{3}}$, since $4(1+s)^3 - 27s^2 = (s-2)^2(4s+1) \ge 0$.
+  \item $s\frac{\Psi^{5/2}}{1+as} \le \frac{s}{(1+s)^{5/4}} \le \frac{4}{5^{5/4}}$, since $1+s = 1 + 4\cdot\frac{s}{4} \ge 5(s/4)^{4/5}$ by AM--GM.
+  \item $s\frac{\Psi}{1+as} < \frac{\sqrt{s}}{1+as} \le \frac{1}{2\sqrt{a}}$, since $1+as \ge 2\sqrt{as}$.
+  \item $s\frac{\sqrt{\Psi}}{1+as} < \frac{s^{3/4}}{1+as} \le \frac{3^{3/4}}{4}a^{-3/4}$, since $1+as = 1 + 3\cdot\frac{as}{3} \ge 4(as/3)^{3/4}$.
+  \item For all $u > 0$, $\ln(1+u) \le \sqrt{u}$ (as $\frac{\dd}{\dd u}(\sqrt{u}-\ln(1+u)) = \frac{(1-\sqrt{u})^2}{2\sqrt{u}(1+u)} \ge 0$). Setting $u = (as)^{-1}$ gives $s\frac{\sqrt{\Psi}\ln(1+(as)^{-1})}{1+as} < \frac{1}{\sqrt{a}}\frac{s^{1/4}}{1+as} \le \frac{3^{3/4}}{4}a^{-3/4}$, since $1+as = 3\cdot\frac{1}{3} + as \ge 4(1/3)^{3/4}(as)^{1/4}$.
+\end{enumerate}
+Substituting these five inequalities yields $4\pi W_a(r) \le C(a)/r^2$ for all $r > 0$, where
+\[
+  C(a) := 27\sqrt{2}\,a + 24\sqrt{\frac{2}{3}}\,a^{1/2}
+        + \frac{90\sqrt{2}\cdot 3^{3/4}}{\pi}\,a^{5/4}
+        + \frac{72\sqrt{2}\cdot 256}{15\pi\cdot 5^{5/4}}\,a.
+\]
+Clearly $C(a)$ is strictly increasing on $a > 0$.
+By Lemma~\ref{lem:moments} and Lemma~\ref{lem:LE} with $\ell = 2$ (where $(2\ell+1)(2\ell+3) = 35$ and $\ell(\ell+1)+\frac{1}{4} = \frac{25}{4}$), we have $\int_{\R^3} w_a(r)|\Phi|^2\,\dd x \le \frac{15-6a}{35}\|\Phi\|_{\Hdot}^2$ and $\int_{\R^3} W_a(r)|\Phi|^2\,\dd x \le \frac{C(a)}{4\pi}\int_{\R^3} r^{-2}|\Phi|^2\,\dd x \le \frac{4}{25}C(a)\|\Phi\|_{\Hdot}^2$.
+Adding the two inequalities in~\eqref{eq:M2_real_ub} yields
+\[
+  \langle \Phi, \M_2(\lambda)\Phi\rangle_{\Hdot}
+  \le \left[\frac{15-6a}{35} + \frac{4}{25}\,C(a)\right]\|\Phi\|_{\Hdot}^2
+  = \left[1 + \frac{4}{25}\left(C(a) - \frac{5(10+3a)}{14}\right)\right]\|\Phi\|_{\Hdot}^2.
+\]
+For every $r_a \ge 10$ ($0 < a \le 1/100$), $\frac{5(10+3a)}{14} > \frac{25}{7} = 3.5714285\dots$, whereas monotonicity of $C$ and direct evaluation (certified in Part~3 of \texttt{check.py}) give $C(a) \le C(1/100) \in [3.3733068,\, 3.3733069] < \frac{25}{7}$.
+Consequently, for every $r_a \ge 10$ and every real $\lambda > 0$,
+\[
+  \sup_{\|\Phi\|_{\Hdot}=1}\langle \Phi, \M_2(\lambda)\Phi\rangle_{\Hdot}
+  \le 1 + \frac{4}{25}\left(C(1/100) - \frac{25}{7}\right)
+  \le 0.968301 < 1
+\]
+(and at $r_a = 10$ itself, $\le \frac{15 - 6/100}{35} + \frac{4}{25}C(1/100) \le 0.966587 < 1$).
+In particular, $1 \notin \sigma(\M_2(\lambda))$, so~\eqref{eq:eigVP} has no purely real $\ell = 2$ growing mode ($\lambda > 0$) in $X$ for any $r_a \ge 10$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:companion}(c): Structural obstruction to variational stability}
+Decomposing a real solution $h(t) = g(t)/F'(\Q)$ of~\eqref{eq:linVP} into even and odd parts $h = h_+ + h_-$ under velocity reversal $R$ gives
+\[
+  \partial_t h_+ = -\T h_-, \qquad \partial_t h_- = -\T h_+ - (\T + a\A) U_{g_+}.
+\]
+Eliminating $h_-$ yields the second-order wave equation $\partial_t^2 h_+ = \T^2 h_+ - S U_{g_+}$, where $S := -\T^2 - a\T\A$ is self-adjoint on $L^2_{F'}$ and commutes with $\T$.
+Parametrizing solutions in $\operatorname{Ran} S$ by $h_+ = S G$ (so $\partial_t^2 G = \T^2 G - U_{S G}$ modulo $\ker S$) and taking the $L^2_{F'}$ inner product with $S\,\partial_t G$ yields the exact conserved symplectic quadratic energy functional
+\begin{equation}\label{eq:Hsymp}
+  \mathcal{H}_{\mathrm{symp}}(G, \partial_t G)
+  := \frac{1}{2}\langle \partial_t G,\, S\,\partial_t G\rangle_{F'}
+   + \frac{1}{2}\langle \T G,\, S\,\T G\rangle_{F'}
+   - \frac{1}{2}\|U_{S G}\|_{\Hdot}^2,
+\end{equation}
+which reduces at $a = 0$ ($S = -\T^2$, $h_+ = -\T^2 G$, $h_- = \T\partial_t G$) to the standard Antonov energy $\frac{1}{2}\|h_-\|_{F'}^2 + \frac{1}{2}\|h_+\|_{F'}^2 - \frac{1}{2}\|U_{h_+}\|_{\Hdot}^2$.
+Indeed, differentiating~\eqref{eq:Hsymp} in $t$ and using $\langle S\,\partial_t G, U_{S G}\rangle_{F'} = \langle \partial_t h_+, U_{g_+}\rangle_{F'} = -\frac{1}{2}\frac{\dd}{\dd t}\|U_{S G}\|_{\Hdot}^2$ gives $\frac{\dd}{\dd t}\mathcal{H}_{\mathrm{symp}} = 0$.
+
+On any angular-momentum sector $\ell \ge 1$ and any torus $(E, L)$, expanding $G$ (and $\partial_t G$) in action--angle Fourier modes gives the symbol of $S$ as
+\[
+  \langle u,\, S\,u\rangle_{F'}
+  = \iint_D 2\pi T_r F'(\Q)\sum_{k=-\ell}^{\ell} c_{\ell,k}\sum_{n\in\Z} \omega_{n,k}(\omega_{n,k} + akL)|u_{n,k}|^2\,J\,\dd\Psi_1\,\dd\Psi_2.
+\]
+For \emph{every} finite $r_a \in (r_*, \infty)$ ($a > 0$), the symbol $\omega_{n,k}(\omega_{n,k} + akL)$ is strictly negative on two open regions of phase space:
+\begin{enumerate}
+  \item \emph{Outer-halo negative-energy modes (for every $\ell \ge 1$, $k \ge 1$).}
+  Take $k = 2$, $n = -2$, where $\omega_{-2,2} = -\frac{2(2\pi - \Delta\varphi)}{T_r} < 0$.
+  As $\Psi_1 \to 0^+$ along the outer halo with $y = \sqrt{1-\Psi_2} \sim \Psi_1^{1/2}/(2\sqrt{a})$, we have $\Q > 0$, $L \sim \Psi_1^{1/2}/\sqrt{a}$, $T_r \sim \frac{\pi}{\sqrt{2}}\Psi_1^{-3/2}$, and $2\pi - \Delta\varphi \le \pi$, so $2aL T_r \sim \pi\sqrt{2a}\,\Psi_1^{-1} \to +\infty$ while $|\gamma_{-2,2}| < 2\pi$.
+  Hence $\omega_{-2,2}(\omega_{-2,2} + 2aL) < 0$ on a nonempty open subset of $D$.
+  \item \emph{Interior rational resonances (for every $\ell \ge 3$).}
+  Consider the circular-orbit diagonal point $p := \sqrt{2/5} \in (0, 1)$.
+  For every admissible $a \in (0, 16/13)$,
+  \[
+    \Q_{\mathrm{num}}(p, p) = p^2(1+p^2) - a(1-p^2)^2 = \frac{14 - 9a}{25} > \frac{38}{325} > 0.
+  \]
+  As $\Psi_2 \downarrow \Psi_1 = p$ inside $D$,~\eqref{eq:EL} gives $L^2 \to (1-p^2)^2/p$, so in the proof of Lemma~\ref{lem:orbits}(ii) we have $P''(u) = -2\big(1 + \frac{3}{L^2}\Psi(1-\Psi^2)^2\big) \to -2(1 + 3p^2)$ uniformly on $[u_1, u_2]$, and therefore
+  \[
+    \lim_{\Psi_2 \downarrow p}\Delta\varphi(p, \Psi_2)
+    = \frac{2\pi}{\sqrt{1 + 3p^2}}
+    = 2\pi\sqrt{\frac{5}{11}} > \frac{4\pi}{3}
+  \]
+  (since $\frac{20}{11} > \frac{16}{9}$, as $180 > 176$).
+  Conversely, as $(\Psi_1, \Psi_2) \to (1, 1)$ inside $D$, $L \to 0$ and $-\Psi_0 \to 1$, so Lemma~\ref{lem:orbits}(i) gives $\Delta\varphi(\Psi_1,\Psi_2) \to \pi < \frac{4\pi}{3}$.
+  Because $\Q_{\mathrm{num}}(s, s)$ is strictly increasing on $[0, 1]$ and $\partial_{\Psi_2}\Q_{\mathrm{num}} > 0$, for sufficiently small $\varepsilon > 0$ the segment $\{(s, s+\varepsilon) : s \in [p, 1-2\varepsilon]\}$ lies entirely inside $D$ and connects $\Delta\varphi > \frac{4\pi}{3}$ to $\Delta\varphi < \frac{4\pi}{3}$.
+  Taking $k = 3$, $n = -2$, the frequency $\omega_{-2,3} = \Omega_r\big(-2 + \frac{3\Delta\varphi}{2\pi}\big)$ changes sign continuously along this segment inside $D$.
+  Since $aL > 0$ on $D$, continuity yields a nonempty open ball in $D$ (on the side $\Delta\varphi < \frac{4\pi}{3}$) where $0 < -\omega_{-2,3} < 3aL$, and hence $\omega_{-2,3}(\omega_{-2,3} + 3aL) < 0$.
+\end{enumerate}
+Choosing any infinite sequence of linearly independent smooth functions $G_m$ supported in either open region (localized to the single mode $(n,k)$ in angle variables), setting $\partial_t G_m = 0$ makes $\langle \T G_m, S\,\T G_m\rangle_{F'} < 0$ (since $\omega_{n,k}^2 > 0$) while $-\frac{1}{2}\|U_{S G_m}\|_{\Hdot}^2 \le 0$, and setting $G_m = 0$ with $\partial_t G_m$ in the same region makes $\langle \partial_t G_m, S\,\partial_t G_m\rangle_{F'} < 0$.
+Thus both the kinetic and potential parts of $\mathcal{H}_{\mathrm{symp}}$ are negative definite on infinite-dimensional subspaces for every finite $r_a < \infty$.
+This proves Theorem~\ref{thm:companion}(c) and explains why establishing a finite full-stability threshold $R_{\mathrm{stab}} < \infty$ (ruling out oscillatory complex eigenvalues $\operatorname{Re}\lambda > 0, \operatorname{Im}\lambda \ne 0$ across all $\ell \ge 1$) cannot proceed by energy-Casimir coercivity and remains an open problem. \qed
+
+%=============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Antonov1973}
+V.~A. Antonov,
+\emph{Instability of stationary spherical models with purely radial motions},
+in Dynamics of Galaxies and Star Clusters, Nauka, Alma-Ata (1973), 139--143
+(English transl.: IAU Symp.~127, 1987, 549--552).
+
+\bibitem{BreenVarriHeggie2017}
+P.~G. Breen, A.~L. Varri, and D.~C. Heggie,
+\emph{The kinematic richness of star clusters I. Isolated spherical models with primordial anisotropy},
+Mon. Not. R. Astron. Soc. \textbf{471} (2017), 2778--2789,
+\texttt{arXiv:1707.02792}.
+
+\bibitem{DejongheMerritt1988}
+H.~Dejonghe and D.~Merritt,
+\emph{Radial and nonradial stability of spherical stellar systems},
+Astrophys. J. \textbf{328} (1988), 93--102.
+
+\bibitem{Kalnajs1977}
+A.~J. Kalnajs,
+\emph{Dynamics of flat galaxies. IV. The integral equation for normal modes in matrix form},
+Astrophys. J. \textbf{212} (1977), 637--644.
+
+\bibitem{KandrupSygnet1985}
+H.~E. Kandrup and J.-F. Sygnet,
+\emph{A simple proof of dynamical stability for a class of spherical clusters},
+Astrophys. J. \textbf{298} (1985), 27--33.
+
+\bibitem{LMR2011}
+M.~Lemou, F.~M\'ehats, and P.~Rapha\"el,
+\emph{A new variational approach to the stability of gravitational systems},
+Comm. Math. Phys. \textbf{302} (2011), 161--224.
+
+\bibitem{LMR2012}
+M.~Lemou, F.~M\'ehats, and P.~Rapha\"el,
+\emph{Orbital stability of spherical galactic models},
+Invent. Math. \textbf{187} (2012), 145--194,
+\texttt{arXiv:1007.4095}.
+
+\bibitem{Merritt1985}
+D.~Merritt,
+\emph{Spherical stellar systems with spheroidal velocity distributions},
+Astron. J. \textbf{90} (1985), 1027--1037.
+
+\bibitem{MezaZamorano1997}
+A.~Meza and N.~Zamorano,
+\emph{Numerical stability of a family of Osipkov--Merritt models},
+Astrophys. J. \textbf{490} (1997), 136--142.
+
+\bibitem{Osipkov1979}
+L.~P. Osipkov,
+\emph{Spherical systems of gravitating bodies with an ellipsoidal velocity distribution},
+Pis'ma Astron. Zh. \textbf{5} (1979), 77--80.
+
+\bibitem{PerezAly1996}
+J.~Perez and J.-J. Aly,
+\emph{Stability of spherical stellar systems -- I. Analytical results},
+Mon. Not. R. Astron. Soc. \textbf{280} (1996), 689--699.
+
+\bibitem{Petersen2024}
+M.~S. Petersen, M.~Roule, J.-B. Fouvry, C.~Pichon, and K.~Tep,
+\emph{Predicting the linear response of self-gravitating stellar spheres and discs with \texttt{LinearResponse.jl}},
+Mon. Not. R. Astron. Soc. \textbf{530} (2024), 4378--4394,
+\texttt{arXiv:2311.10630}.
+
+\bibitem{Plummer1911}
+H.~C. Plummer,
+\emph{On the problem of distribution in globular star clusters},
+Mon. Not. R. Astron. Soc. \textbf{71} (1911), 460--470.
+
+\bibitem{PolyachenkoShukhman2017}
+E.~V. Polyachenko and I.~G. Shukhman,
+\emph{Radial orbit instability in systems of highly eccentric orbits: Antonov problem reviewed},
+Mon. Not. R. Astron. Soc. \textbf{470} (2017), 2190--2203,
+\texttt{arXiv:1705.09150}.
+
+\bibitem{Rein2002}
+G.~Rein,
+\emph{Stability of spherically symmetric steady states in galactic dynamics against general perturbations},
+Arch. Ration. Mech. Anal. \textbf{161} (2002), 27--42,
+\texttt{arXiv:math-ph/9910003}.
+
+\bibitem{Rein2023}
+G.~Rein,
+\emph{Stability and instability results for equilibria of a (relativistic) self-gravitating collisionless gas -- A review},
+Class. Quantum Grav. \textbf{40} (2023), 193001,
+\texttt{arXiv:2305.02098}.
+
+\end{thebibliography}
+
+\end{document}

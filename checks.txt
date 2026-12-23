@@ -1,0 +1,46 @@
+==============================================================================
+PC-090440 RIGOROUS VERIFICATION SUITE (80-BIT EXACT INTEGER INTERVALS)
+==============================================================================
+PART 1: ARITHMETIC AND IDENTITY SELF-TESTS
+  Machin pi enclosure      : [3.141592653589793238, 3.141592653589793239] (PASS)
+  Trig table (1001 pts)    : sin^2+cos^2 contains 1, matches Taylor-26 (PASS)
+  Region-A Q factorization : 171 points match direct formula (PASS)
+  Test polynomial Q(psi)   : b = [1, 15, -8, -6, 24]
+  Exact ||Phi||^2_Hdot1    : 45509203/65536 + (-47530840/21879) / pi
+                           : [2.905832630483, 2.905832630484]
+
+PART 2: ANALYTIC UPPER BOUNDS ON GROWTH RATES lambda_hi(r_a)
+  r_a =   19/20 (0.9500) : lambda_hi in [0.1401192, 0.1401193]
+  r_a =       1 (1.0000) : lambda_hi in [0.1308822, 0.1308823]
+  r_a =   51/50 (1.0200) : lambda_hi in [0.1296898, 0.1296899]
+  r_a = 103/100 (1.0300) : lambda_hi in [0.1290587, 0.1290588]
+
+PART 3: COMPANION THEOREM (NO PURELY REAL ell=2 GROWING MODES FOR r_a >= 10)
+  C(a = 1/100) in [3.3733068, 3.3733069] < 25/7 = 3.5714285... (PASS)
+
+PART 4: ZERO-GAP RIGOROUS CERTIFICATION OF EXPONENTIALLY GROWING ell=2 MODES
+  r_a = 19/20 (0.9500), lam_0 = 1/200 (0.005000):
+    Pass A (k0_pars + k2:-1..2,-2..-10):  4063 boxes (0 cap) -> [1.0571076, 1.0907006]
+    Parseval tail (n<=-11) <= 0.0027360 | Strips (S1+S2+S*+S3+S4) <= 0.0000059
+    CERTIFIED RQ LOWER BOUND = 1.0543659 > 1.0000000 (PASS)
+    CERTIFIED GROWTH-RATE ENCLOSURE (ell=2): lambda_* in (0.005000, 0.140120)
+  r_a = 1 (1.0000), lam_0 = 1/500 (0.002000):
+    Pass A (k0_pars + k2:-1..2,-2..-10):  5486 boxes (0 cap) -> [1.0177737, 1.0385370]
+    Parseval tail (n<=-11) <= 0.0022573 | Strips (S1+S2+S*+S3+S4) <= 0.0000139
+    CERTIFIED RQ LOWER BOUND = 1.0155027 > 1.0000000 (PASS)
+    CERTIFIED GROWTH-RATE ENCLOSURE (ell=2): lambda_* in (0.002000, 0.130883)
+  r_a = 51/50 (1.0200), lam_0 = 1/1000 (0.001000):
+    Pass A (k0_pars + k2:-1..2,-2..-12):  5460 boxes (0 cap) -> [1.0037476, 1.0117809]
+    Parseval tail (n<=-13) <= 0.0010994 | Strips (S1+S2+S*+S3+S4) <= 0.0000157
+    CERTIFIED RQ LOWER BOUND = 1.0026326 > 1.0000000 (PASS)
+    CERTIFIED GROWTH-RATE ENCLOSURE (ell=2): lambda_* in (0.001000, 0.129690)
+  r_a = 103/100 (1.0300), lam_0 = 1/10000 (0.000100):
+    Pass A (k0_pars + k2:-1..2,-2..-14): 10631 boxes (0 cap) -> [0.9988845, 1.0034996]
+    Pass B (k2:3..5)                 :  8982 boxes (0 cap) -> [0.0032699, 0.0070107]
+    Parseval tail (n<=-15) <= 0.0005813 | Strips (S1+S2+S*+S3+S4) <= 0.0000793
+    CERTIFIED RQ LOWER BOUND = 1.0014940 > 1.0000000 (PASS)
+    CERTIFIED GROWTH-RATE ENCLOSURE (ell=2): lambda_* in (0.000100, 0.129059)
+
+==============================================================================
+ALL CHECKS PASSED. CERTIFIED R_inst = 103/100 = 1.03 (ell = 2, Re(lambda) > 0).
+==============================================================================
